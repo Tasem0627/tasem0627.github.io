@@ -107,6 +107,27 @@ const sayfa = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+/* Tarayıcı eski bir sayfayı saklamışsa yayındaki sürümü aç. Maçta, grupta ya da yazı yazarken dokunma. */
+(() => {
+  const S = '%SURUM%', soran = new URLSearchParams(location.search).get('s');
+  if (soran) history.replaceState(null, '', location.pathname + location.hash);
+  const bos = () => !window.KH?.ready || (KH.K.mod === 'menu' && KH.mac.hal === 'bos' && !KH.mac.grupKod && !KH.K.kol?.ortulu && !/^(INPUT|SELECT)$/.test(document.activeElement?.tagName));
+  const bak = async () => {
+    try {
+      const v = (await (await fetch('surum.txt?' + Date.now(), { cache: 'no-store' })).text()).trim();
+      if (/^[0-9a-f]{10}$/.test(v) && v !== S && v !== soran && bos()) location.replace(location.pathname + '?s=' + v + location.hash);
+    } catch {}
+  };
+  let son = Date.now();
+  bak();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || Date.now() - son < 60000) return;
+    son = Date.now();
+    bak();
+  });
+})();
+</script>
 <title>${baslik}</title>
 <meta name="description" content="${aciklama}">
 <link rel="canonical" href="${ADRES}/oyna/">
@@ -173,7 +194,9 @@ for (const f of ['ag.js', 'dokun.js', 'yonetim.js', 'game.js']) {
   if (!surumlu.includes(`src="${f}"`)) throw Error(f + ' sayfada yok');
   surumlu = surumlu.replaceAll(`src="${f}"`, `src="${v}"`).replaceAll(`href="${f}"`, `href="${v}"`);
 }
-writeFileSync(join(cikti, 'index.html'), surumlu);
+const surum = ozet(surumlu);
+writeFileSync(join(cikti, 'index.html'), uyarla(surumlu, [['%SURUM%', surum]], 'index.html'));
+writeFileSync(join(cikti, 'surum.txt'), surum + '\n');
 
 /* ---- ana sayfa ve Google dosyaları ---- */
 // ilk açılışta inen dosyalar (gece haritası, skinler ve öbür silahlar sonradan iner), sunucunun sıkıştırdığı haliyle
