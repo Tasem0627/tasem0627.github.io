@@ -45,6 +45,17 @@ const js = uyarla(
     ['\\xC7ok oyunculu i\\xE7in Claude hesab\\u0131yla a\\xE7\\u0131lm\\u0131\\u015F olmal\\u0131', '\\u0130nternetini kontrol edip tekrar dene'],
     // yavaş bağlantılarda maça girmek için daha uzun bekle (oyuncu bulununca hemen devam eder)
     ['sure:s=3800', 'sure:s=7000'],
+    // grup lideri başka bir maçla birleşirse arkadaşları eski odayı beklemesin, yeni maça kendiliğinden geçsin
+    [
+      'let o=await $h(()=>{let l=this.es(a);return l.length?l:null},e?700:s);',
+      'let o=await $h(()=>{let l=this.es(a);return l.length?l:this.vazgec?.()?"x":null},e?700:s);o==="x"&&(o=null);',
+    ],
+    [
+      'if(this.hal!=="bos")return;this.hal="ariyor";let i=++this.no;this.K.ui?.arama("Ma\\xE7a ba\\u011Flan\\u0131yor");',
+      'if(this.hal!=="bos")return;this.hal="ariyor";let i=++this.no;this.K.ui?.arama("Ma\\xE7a ba\\u011Flan\\u0131yor");this.ot.vazgec=()=>{let y=this.gr.uye.get(this.gr.lider)?.mk;return!!y&&y.z!==this.mkZ};',
+    ],
+    ['i!==this.no)return this.ot.cik();this.girdi(t,e)}catch(n){if(i!==this.no)return;this.hal="bos",this.hazir=!1,',
+     'i!==this.no)return this.ot.cik();this.ot.vazgec=null;this.girdi(t,e)}catch(n){if(i!==this.no)return;this.ot.vazgec=null;let y=this.gr.uye.get(this.gr.lider)?.mk;if(y&&y.z!==this.mkZ)return this.hal="bos",this.mkZ=y.z,this.macaGir(y.c,y.h);this.hal="bos",this.hazir=!1,'],
     // dokunmatik çubuk her açıda yürütür (jx, jy: dokun.js)
     ['i=e?(Qe.KeyW||Qe.ArrowUp?1:0)-(Qe.KeyS||Qe.ArrowDown?1:0):0', 'i=e?(Qe.KeyW||Qe.ArrowUp?1:0)-(Qe.KeyS||Qe.ArrowDown?1:0)+(Qe.jy||0):0'],
     ['n=e?(Qe.KeyD||Qe.ArrowRight?1:0)-(Qe.KeyA||Qe.ArrowLeft?1:0):0', 'n=e?(Qe.KeyD||Qe.ArrowRight?1:0)-(Qe.KeyA||Qe.ArrowLeft?1:0)+(Qe.jx||0):0'],
