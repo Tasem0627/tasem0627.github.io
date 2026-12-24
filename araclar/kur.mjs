@@ -10,6 +10,7 @@
  * Oyun dosyaları değiştirilmeden alınır; yalnızca aşağıdaki "uyarlama" listesi uygulanır.
  * Listedeki bir satır oyunda bulunamazsa betik durur, sessizce bozuk site üretmez.
  */
+import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -30,6 +31,13 @@ function uyarla(metin, liste, ad) {
   }
   return metin;
 }
+
+/*
+ * Tarayıcılar dosyaları bir süre saklar. Adrese içeriğin özeti eklenir (game.js?v=...): dosya değişince adres de değişir,
+ * kimse eski ve yeni dosyaları karışık kullanmaz.
+ */
+const ozet = (...veri) => veri.reduce((h, v) => h.update(v), createHash('sha256')).digest('hex').slice(0, 10);
+const varlik = ozet(...readdirSync(join(oyun, 'a')).sort().flatMap((f) => [f, readFileSync(join(oyun, 'a', f))]));
 
 /* ---- oyun kodu ---- */
 const js = uyarla(
@@ -64,6 +72,7 @@ const js = uyarla(
     ['Mn("Bir kasa daha a\\xE7, "+es(Tr),"ince"', 'Mn("Bir kasa daha a\\xE7, "+(window.KH_BEDAVA?.(e.k)?"\\xFCcretsiz":es(Tr)),"ince"'],
     ['Kt("small","s",m?`${m}/80 sende`:`B\\u0131\\xE7a\\u011F\\u0131: ${d.bic[1]}`)', 'Kt("small","s",(m?`${m}/80 sende`:`B\\u0131\\xE7a\\u011F\\u0131: ${d.bic[1]}`)+(window.KH_HEDIYE?.(p)||""))'],
     ['get kol(){return ou}', 'skinBilgi:an,kasalar:Xs,nadir:zn,get kol(){return ou}'],
+    ['fetch("a/"+r)', `fetch("a/"+r+"?v=${varlik}")`],
     // dokunmatik çubuk her açıda yürütür (jx, jy: dokun.js)
     ['i=e?(Qe.KeyW||Qe.ArrowUp?1:0)-(Qe.KeyS||Qe.ArrowDown?1:0):0', 'i=e?(Qe.KeyW||Qe.ArrowUp?1:0)-(Qe.KeyS||Qe.ArrowDown?1:0)+(Qe.jy||0):0'],
     ['n=e?(Qe.KeyD||Qe.ArrowRight?1:0)-(Qe.KeyA||Qe.ArrowLeft?1:0):0', 'n=e?(Qe.KeyD||Qe.ArrowRight?1:0)-(Qe.KeyA||Qe.ArrowLeft?1:0)+(Qe.jx||0):0'],
@@ -156,6 +165,15 @@ await build({
   legalComments: 'eof',
   logLevel: 'warning',
 });
+
+/* ---- betiklere sürüm ekle ---- */
+let surumlu = readFileSync(join(cikti, 'index.html'), 'utf8');
+for (const f of ['ag.js', 'dokun.js', 'yonetim.js', 'game.js']) {
+  const v = `${f}?v=${ozet(readFileSync(join(cikti, f)))}`;
+  if (!surumlu.includes(`src="${f}"`)) throw Error(f + ' sayfada yok');
+  surumlu = surumlu.replaceAll(`src="${f}"`, `src="${v}"`).replaceAll(`href="${f}"`, `href="${v}"`);
+}
+writeFileSync(join(cikti, 'index.html'), surumlu);
 
 /* ---- ana sayfa ve Google dosyaları ---- */
 // ilk açılışta inen dosyalar (gece haritası, skinler ve öbür silahlar sonradan iner), sunucunun sıkıştırdığı haliyle

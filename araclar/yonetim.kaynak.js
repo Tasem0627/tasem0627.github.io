@@ -392,6 +392,16 @@
       liste();
     }
 
+    /* Telefonda yazıp klavyeyi kapatmadan da ad kaydolsun: yönetici adı yazılınca bekleme */
+    for (const id of ['ad', 'ona']) {
+      const i = document.getElementById(id);
+      let z;
+      i?.addEventListener('input', () => {
+        clearTimeout(z);
+        z = setTimeout(() => Y.adlar.includes(i.value.trim().toLocaleLowerCase('tr-TR')) && KH.mac.adKoy(i.value), 700);
+      });
+    }
+
     /* Ad değişince sekme açılır ya da kapanır; kayıtlı kod varsa panel kendiliğinden açılır */
     let sonAd = null;
     setInterval(async () => {
