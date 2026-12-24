@@ -4,8 +4,12 @@
  * Yönetici adları (tasem, tasem2) korumalıdır: ad kutusuna yazan herkes gizli kodu görür, adı yalnızca kodu bilen alır
  * (ag.kaynak.js, yonetim). Kod doğruysa "Yönetim" sekmesi açılır. .../oyna/#yonetim bağlantısı doğrudan kodu sorar.
  * Hediye alma kısmı herkeste çalışır: imzası doğrulanan hediye koleksiyona ya da hediye kasalara eklenir.
+ *
+ * Etkinlikler (YILBAŞI, NOEL) yalnızca buradaki düğmelerle başlar. Başlangıç anı yöneticinin anahtarıyla imzalanır, canlı kanaldan
+ * herkese gider ve sonradan girenler için rölelere kaydedilir. "Yalnızca bende dene" kimseye bir şey göndermez.
  */
 import { adKur } from './ad.kaynak.js';
+import { saatKur } from './etkinlik/saat.js';
 
 (() => {
   const DEPO = 'kumhatti-hediye'; // { k: {kasa no: adet}, a: [alınan hediye kimlikleri] }
@@ -22,6 +26,7 @@ import { adKur } from './ad.kaynak.js';
       localStorage.setItem(ad, JSON.stringify(v));
     } catch {}
   };
+  const E = (window.KH_ETKINLIK = saatKur());
   const depo = oku(DEPO, {});
   depo.k = depo.k && typeof depo.k === 'object' ? depo.k : {};
   depo.a = Array.isArray(depo.a) ? depo.a : [];
@@ -39,6 +44,13 @@ import { adKur } from './ad.kaynak.js';
     return true;
   };
   window.KH_HEDIYE = (k) => (depo.k[k] > 0 ? `. ${depo.k[k]} hediye kasan var` : '');
+  /* Etkinlikte kazanılan hediye kasa */
+  window.KH_KASA_EKLE = (k, n = 1) => {
+    depo.k[k] = Math.min(999, (depo.k[k] || 0) + n);
+    yaz(DEPO, depo);
+  };
+  /* Etkinlik kasaları: etkinlik bu tarayıcıda bir kez görülünce ya da o kasadan bir şey alınınca kasalar sayfasında belirir */
+  window.KH_GIZLI_KASA = (k) => !!depo.y || depo.k[k] > 0 || Object.keys(window.KH?.kayit.d.s || {}).some((i) => ((i / 80) | 0) === k);
 
   const bekle = setInterval(() => {
     if (!window.KH?.ready || !window.KH_AG?.yonetim) return;
@@ -85,6 +97,7 @@ import { adKur } from './ad.kaynak.js';
 #syon .ara{max-width:280px}#syon .ksec{display:grid;justify-items:center;text-align:center;padding:4px 10px 10px;border-radius:12px;color:var(--kemik);background:linear-gradient(180deg,color-mix(in srgb,var(--a) 78%,#24435f),#0f2033 82%);font-weight:800;font-size:16px}#syon .ksec img{width:100%;height:auto}
 #hediye{display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;z-index:8;background:radial-gradient(ellipse 62% 54% at 50% 40%,color-mix(in srgb,var(--r) 48%,#0f2033),#0a1420f5 82%)}#hediye h2{font-size:clamp(26px,4vw,44px)}#hediye p{font-size:18px;max-width:40ch}#hediye .sr{width:min(560px,80vw)}#hediye img{width:min(380px,62vw);height:auto}#hediye .yan{justify-content:center}
 @media(max-width:640px),(max-height:500px){#syon .kdu{display:flex;flex-direction:column;align-items:stretch;gap:12px}#syon .sagk{order:-1;min-width:0}#syon .cip{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px}#syon .cip button{flex:none}#syon .kg{display:flex;overflow-x:auto;padding:4px 4px 8px;gap:9px}#syon .kg>*{flex:0 0 148px}#syon .sagk>.ince{align-self:flex-start}#syon .kd{position:static}#syon .kd .sr{max-width:260px;margin-inline:auto}#syon .kd img{max-height:130px;width:auto;margin:0 auto}}
+#syon .etkn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:0 0 18px}#syon .etkn .pan{display:flex;flex-direction:column;gap:9px;align-items:flex-start;border:1.5px solid #ffffff1f}#syon .etkn .y{background:linear-gradient(150deg,#1d4a7c,#0f2136 62%)}#syon .etkn .n{background:linear-gradient(150deg,#8b1722,#10263a 66%)}#syon .etkn h3{font-size:25px;font-weight:900;letter-spacing:.02em}#syon .etkn p{font-size:15.5px;line-height:1.4;max-width:52ch}#syon .etkn .hal{font-weight:800;color:#ffe1a6;min-height:1.4em}#syon .etkn .yan{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}#syon .etkn .sur{outline:2.5px solid #ffd97a}
 @media(max-height:500px){#hediye{gap:6px}#hediye .sr{width:min(300px,50vw)}#hediye img{width:min(190px,30vw)}#hediye h2{font-size:24px}#hediye p{font-size:15px}}`;
     document.head.append(st);
 
@@ -165,6 +178,36 @@ import { adKur } from './ad.kaynak.js';
       ciz();
       document.getElementById('nav').scrollIntoView({ block: 'start' });
     };
+    /* Maçta ya da antrenmanda: Shift+B, telefonda duraklatma ekranındaki düğme. Oyun arkada sürer. */
+    const oyunda = () => K.mod !== 'menu';
+    const oyundaAcik = () => oyunda() && !bolum.hidden && !document.getElementById('menu').hidden;
+    function oyundaAc() {
+      if (K.on) K.pause();
+      if (document.getElementById('menu').hidden) return;
+      for (const e of document.querySelectorAll('#menu section')) e.hidden = e.dataset.s !== 'yon';
+      document.exitPointerLock?.();
+      ciz();
+      document.getElementById('menu').scrollTop = 0;
+    }
+    addEventListener(
+      'keydown',
+      (e) => {
+        const ac = e.code === 'KeyB' && e.shiftKey && Y.ben && !e.target.matches?.('input,select,textarea');
+        const kapa = oyundaAcik() && e.code === 'Escape';
+        if (!ac && !kapa) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (e.repeat) return;
+        if (!oyunda()) panelAc();
+        else if (oyundaAcik()) K.devam();
+        else oyundaAc();
+      },
+      true,
+    );
+    const durakD = dugme('Yönetim paneli', 'ince', () => oyundaAc());
+    durakD.hidden = true;
+    document.getElementById('durak').append(durakD);
+
     const sekme = dugme('Yönetim', '', panelAc);
     sekme.dataset.g = 'yon';
     sekme.hidden = true;
@@ -178,13 +221,134 @@ import { adKur } from './ad.kaynak.js';
     });
 
     let kanal = null;
-    Y.kanal(al, (id, kim) => {
-      const g = giden.get(id);
-      if (!g) return;
-      g.alan.add(kim);
-      durum(g.herkes ? `${g.ad}: ${g.alan.size} kişi aldı` : `${g.kime}, ${g.ad} hediyesini aldı`);
-    }).then((k) => (kanal = k));
+    Y.kanal(
+      al,
+      (id, kim) => {
+        const g = giden.get(id);
+        if (!g) return;
+        g.alan.add(kim);
+        durum(g.herkes ? `${g.ad}: ${g.alan.size} kişi aldı` : `${g.kime}, ${g.ad} hediyesini aldı`);
+      },
+      (h) => E.uygula(h),
+    ).then((k) => (kanal = k));
     const giden = new Map();
+
+    /* ---------- etkinlikler ---------- */
+    const etkinlikSor = () => Y.etkinlikOku().then((h) => h && E.uygula(h)).catch(() => {});
+    E.ayarla().then(() => E.bak());
+    setTimeout(etkinlikSor, 2500);
+    setInterval(() => document.hidden || etkinlikSor(), 240000);
+    E.dinle.add(() => {
+      if (!E.acik || depo.y) return;
+      depo.y = 1; // yılbaşı kasası artık kasalar sayfasında
+      yaz(DEPO, depo);
+      kol.tazele();
+    });
+    let sonPaket = null;
+    /* Durumu imzala, herkese yolla, sonradan girecekler için sakla. Kaç röle sakladığını döndürür. */
+    async function etkinlikKoy(y) {
+      const { y: a, n: b } = E.ham;
+      const p = await Y.imzala({ tur: 'etk', y: a, n: b, ...y });
+      E.uygula(await Y.etkinlik(p));
+      sonPaket = p;
+      kanal?.yolla(p, 'e').catch(() => {});
+      for (const ms of [1500, 4000, 9000]) setTimeout(() => sonPaket === p && kanal?.yolla(p, 'e').catch(() => {}), ms);
+      for (let i = 0; i < 3; i++) {
+        const n = await Y.sakla(p).catch(() => 0);
+        if (n) return n;
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+      return 0;
+    }
+    // canlı kanaldaki mesajı kaçıranlar için etkinlik boyunca yinele
+    setInterval(() => sonPaket && Y.ben && E.acik && !E.deneme && kanal?.yolla(sonPaket, 'e').catch(() => {}), 20000);
+
+    const dk = (s) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
+    const ETK = [
+      {
+        k: 'y',
+        tur: 'yil',
+        ad: 'YILBAŞI',
+        ac: 'Kar yağmaya başlar, beş dakikada her yer bembeyaz olur. Sonra gökten dev yılbaşı ağacı haritanın tam ortasına düşer. Kar ve ağaç sen durdurana kadar kalır.',
+        sure: (d) => d.yil,
+        hal: (s) => (s < E.BIRIKME ? `Kar birikiyor, ağaca ${dk(E.BIRIKME - s)} kaldı` : s < E.BIRIKME + E.AGAC ? 'Ağaç düşüyor!' : 'Kar ve ağaç haritada'),
+        engel: (d) => (d.noel >= 0 ? 'NOEL sürüyor, bitince başlatabilirsin.' : ''),
+      },
+      {
+        k: 'n',
+        tur: 'noel',
+        ad: 'NOEL',
+        ac: 'Noel Baba kızağıyla gelir, gökten hediye yağar. Hediyeyi vuran yılbaşı skini, kasa ya da para kazanır. Sonunda herkese 1 Yılbaşı Karambiti gelir ve NOEL kendiliğinden biter.',
+        sure: (d) => d.noel,
+        hal: (s) => (s < E.GIRIS ? 'Noel Baba geliyor' : s < E.GIRIS + E.HEDIYE ? `Hediyeler düşüyor, ${dk(E.GIRIS + E.HEDIYE - s)} kaldı` : 'Karambit dağıtılıyor'),
+        engel: (d) => (d.yil >= 0 && d.yil < E.BIRIKME + E.AGAC ? 'YILBAŞI ağacı düşünce başlatabilirsin.' : ''),
+      },
+    ];
+    /* İki aşamalı düğme: ilk dokunuş sorar, ikincisi yapar */
+    const eminDugme = (ad, emin, sinif, f) => {
+      const b = dugme(ad, sinif, () => {
+        if (b.dataset.e) {
+          delete b.dataset.e;
+          b.textContent = ad;
+          return f(b);
+        }
+        b.dataset.e = 1;
+        b.textContent = emin;
+        setTimeout(() => {
+          delete b.dataset.e;
+          b.textContent = ad;
+        }, 5000);
+      });
+      return b;
+    };
+    let etkE = [];
+    function etkinlikCiz() {
+      const kap = el('div', 'etkn');
+      etkE = ETK.map((x) => {
+        const c = el('div', 'pan ' + x.k);
+        const hal = el('p', 'hal');
+        const yan = el('div', 'yan');
+        const basla = eminDugme('Herkese başlat', 'Eminim, başlat', '', async () => {
+          if (!kanal || !KH.mac.B.r?.connected()) return (hal.textContent = 'Bağlantı yok, biraz sonra yeniden dene.');
+          if (E.deneme) E.deneBitir();
+          basla.disabled = true;
+          const is = etkinlikKoy({ [x.k]: Math.round(E.simdi()) });
+          if (oyunda()) K.devam();
+          KH.ui.uyar(`${x.ad} herkeste başladı`);
+          if (!(await is)) KH.ui.uyar('Etkinlik şu an çevrimiçi olanlarda başladı. Sonradan girenler için kayıt yapılamadı.');
+          basla.disabled = false;
+        });
+        const dur = eminDugme('Durdur', 'Eminim, durdur', 'ince', async () => {
+          await etkinlikKoy({ [x.k]: 0 });
+          KH.ui.uyar(`${x.ad} durduruldu`);
+        });
+        const dene = dugme('Yalnızca bende dene', 'ince', () => {
+          if (oyunda()) return KH.ui.uyar('Denemek için önce maçtan çık');
+          E.deneBasla(x.tur);
+          K.antrenman();
+        });
+        yan.append(basla, dur, dene);
+        c.append(el('h3', '', x.ad), el('p', '', x.ac), hal, yan);
+        kap.append(c);
+        return { x, c, hal, basla, dur, dene };
+      });
+      etkinlikYenile();
+      return kap;
+    }
+    function etkinlikYenile() {
+      if (!etkE.length || bolum.hidden) return;
+      const d = E.durum();
+      for (const { x, c, hal, basla, dur, dene } of etkE) {
+        const s = d.dene ? -1 : x.sure(d);
+        const engel = d.dene ? '' : x.engel(d);
+        c.classList.toggle('sur', s >= 0);
+        hal.textContent = d.dene ? 'Deneme sürüyor, yalnızca sen görüyorsun' : s >= 0 ? x.hal(s) : engel || 'Kapalı';
+        basla.hidden = s >= 0;
+        basla.disabled = !!engel;
+        dur.hidden = s < 0;
+        dene.hidden = E.acik || oyunda();
+      }
+    }
 
     const adAnahtar = () => window.KH_AG.adlar.iskelet(KH.mac.ad);
     let sec = { tur: 'skin', no: 79 };
@@ -272,7 +436,8 @@ import { adKur } from './ad.kaynak.js';
       };
       on.append(kutucuk, 'Sonsuz kasa açma');
       bas.append(el('h2', '', 'Yönetim'), on);
-      bolum.replaceChildren(bas, kdu);
+      if (oyunda()) bas.append(dugme('Oyuna dön', '', () => K.devam()));
+      bolum.replaceChildren(bas, etkinlikCiz(), kdu);
       solCiz(sol);
       sagCiz(sag);
     }
@@ -297,7 +462,7 @@ import { adKur } from './ad.kaynak.js';
             durum(`${b.ad} takıldı`);
           }),
         );
-      } else
+      } else if (!oyunda())
         yan.append(
           dugme('Kasayı ücretsiz aç', '', () => {
             birKez = true;
@@ -399,7 +564,7 @@ import { adKur } from './ad.kaynak.js';
         a.hidden = false;
         const s = ara.trim().toLocaleLowerCase('tr-TR');
         const hepsi = [];
-        for (let i = 0; i < 800; i++) {
+        for (let i = 0; i < K.kasalar.length * 80; i++) {
           const b = bilgi(i);
           if (s ? (b.ad + ' ' + b.kasa.ad).toLocaleLowerCase('tr-TR').includes(s) : b.sil === suz) hepsi.push(b);
         }
@@ -432,12 +597,14 @@ import { adKur } from './ad.kaynak.js';
     setInterval(() => {
       goster();
       kisiDoldur();
+      etkinlikYenile();
       if (Y.ben && Y.ben !== adAnahtar()) {
         Y.cik();
         sonsuz = false;
       }
       const acik = !!Y.ben || davetli || !!AD.istenen;
       sekme.hidden = !acik;
+      durakD.hidden = !Y.ben;
       for (const g of girisler) {
         g.hidden = !(Y.ben || AD.istenen) || K.mod !== 'menu';
         g.textContent = AD.istenen ? 'Gizli kodu yaz' : 'Yönetim panelini aç';

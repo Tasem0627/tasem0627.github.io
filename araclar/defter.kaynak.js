@@ -133,8 +133,8 @@ export class Defter {
     await Promise.race([Promise.all(isler), uc, bekle(6000)]);
     return c;
   }
-  /* Kayıtları getirir: imzası doğru ve süresi geçmemiş olanlar. Hiçbir röleye ulaşılamadıysa null. */
-  async sor(suzgec) {
+  /* Rölelerdeki kayıtlar, olduğu gibi. Hiçbir röleye ulaşılamadıysa null. */
+  async ham(suzgec) {
     const c = await this.hepsi((u) => {
       const no = rast();
       const o = [];
@@ -145,8 +145,24 @@ export class Defter {
       });
     });
     if (!c.length) return null;
-    const tek = new Map(c.flat().map((o) => [o?.id, o]));
-    return (await Promise.all([...tek.values()].slice(0, 80).map(kayitCoz))).filter(Boolean);
+    return [...new Map(c.flat().map((o) => [o?.id, o])).values()].slice(0, 80);
+  }
+  /* İmzası doğru ve süresi geçmemiş ad kayıtları */
+  async sor(suzgec) {
+    const l = await this.ham(suzgec);
+    return l && (await Promise.all(l.map(kayitCoz))).filter(Boolean);
+  }
+  /* Yöneticinin etkinlik kaydı (ag.kaynak.js): başka bir anahtarla imzalanır, etiketi başkadır, yenisi eskisinin yerine geçer */
+  async ozelYaz(anahtar, etiket, icerik, gun = 40) {
+    const kim = onalti(schnorr.getPublicKey(anahtar));
+    const an = Math.floor(Date.now() / 1000);
+    const govde = { created_at: an, kind: TUR, tags: [['d', etiket], ['expiration', String(an + gun * 86400)]], content: icerik };
+    const id = await ozet(JSON.stringify([0, kim, govde.created_at, govde.kind, govde.tags, govde.content]));
+    return this.yaz({ id: onalti(id), pubkey: kim, ...govde, sig: onalti(await schnorr.signAsync(id, anahtar)) });
+  }
+  async ozelOku(etiket, kimler) {
+    const l = await this.ham({ '#d': [etiket], authors: kimler, limit: 8 });
+    return (l || []).filter((o) => kimler.includes(o?.pubkey) && typeof o.content === 'string').map((o) => o.content);
   }
   async yaz(olay) {
     const c = await this.hepsi((u) => this.konus(u, olay.id, ['EVENT', olay], (m) => (m[0] === 'OK' ? m[2] === true || null : undefined)));

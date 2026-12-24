@@ -31,7 +31,7 @@ body.dokun .ust{top:max(8px,env(safe-area-inset-top,0px));transform:translateX(-
 body.dokun #feed{top:calc(max(10px,env(safe-area-inset-top,0px)) + 50px);right:max(14px,env(safe-area-inset-right,0px));font-size:13px}
 body.dokun #fps{left:134px;top:calc(max(10px,env(safe-area-inset-top,0px)) + 46px);font-size:12px}
 body.dokun #kon{left:max(134px,calc(env(safe-area-inset-left,0px) + 134px));top:calc(max(10px,env(safe-area-inset-top,0px)) + 50px);bottom:auto;width:min(300px,38vw);font-size:13.5px;z-index:7}
-body.dokun #msg{top:27%;font-size:17px}body.dokun #msg.big{font-size:28px;top:24%}body.dokun #rs{top:22%}body.dokun #rs h2{font-size:32px}body.dokun #rs p{font-size:16px}body.dokun #izl{bottom:64px;font-size:16px}
+body.dokun #msg{top:27%;font-size:17px}body.dokun #msg.big{font-size:28px;top:24%}body.dokun #rs{top:22%}body.dokun #unvan:not([hidden])~#rs{top:max(40%,158px)}body.dokun #rs h2{font-size:32px}body.dokun #rs p{font-size:16px}body.dokun #izl{bottom:64px;font-size:16px}
 body.dokun #ip{top:64%}
 @media(max-height:500px){
  body.dokun #menu{gap:8px;padding-block:8px}body.dokun #nav h1 img{width:124px;margin:-8px -4px -8px -8px}body.dokun #nav nav button{font-size:15.5px;padding:10px 10px 6px;min-height:40px}body.dokun .para{font-size:18px}

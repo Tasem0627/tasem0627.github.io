@@ -952,6 +952,7 @@ class MacOda {
 const onaltiCoz = (s) => Uint8Array.from(String(s).match(/[0-9a-f]{2}/g) || [], (x) => parseInt(x, 16));
 const hediyeOzet = (g) => ozet(`${SURUM}/hediye|${g}`);
 const kanitOzet = (ad, p) => ozet(`${SURUM}/kimlik|${ad}|${p}`);
+const ETKINLIK = 'kumhatti/etkinlik';
 const yonetim = {
   adlar: Object.keys(YONETICI),
   ben: null,
@@ -966,20 +967,47 @@ const yonetim = {
       return { y: ad, g, s: onalti(await schnorr.signAsync(await hediyeOzet(g), gizli)) };
     };
     this.kanit = async (p) => [ad, onalti(await schnorr.signAsync(await kanitOzet(ad, p), gizli))];
+    this.sakla = (paket) => defter.ozelYaz(gizli, ETKINLIK, JSON.stringify(paket));
     kanitla();
     return true;
   },
   cik() {
-    this.ben = this.imzala = this.kanit = null;
+    this.ben = this.imzala = this.kanit = this.sakla = null;
     kanitla();
+  },
+  /* Yöneticinin imzaladığı paketin içi; imza tutmuyorsa null */
+  async coz(p) {
+    try {
+      if (!p || typeof p.g !== 'string' || p.g.length > 600 || !Object.hasOwn(YONETICI, p.y)) return null;
+      if (!(await schnorr.verifyAsync(onaltiCoz(p.s), await hediyeOzet(p.g), onaltiCoz(YONETICI[p.y])))) return null;
+      return JSON.parse(p.g);
+    } catch {
+      return null;
+    }
+  },
+  /* Etkinlik durumu { y, n, z } (etkinlik/saat.js) */
+  async etkinlik(p) {
+    const h = await this.coz(p);
+    const an = (x) => Number.isInteger(x) && x >= 0 && x < 1e14;
+    return h?.v === 1 && h.tur === 'etk' && an(h.y) && an(h.n) && an(h.z) ? { y: h.y, n: h.n, z: h.z } : null;
+  },
+  /* Kalıcı kayıttaki en yeni durum: sonradan girenler etkinliği buradan öğrenir */
+  async etkinlikOku() {
+    let son = null;
+    for (const c of await defter.ozelOku(ETKINLIK, Object.values(YONETICI)))
+      try {
+        const h = await this.etkinlik(JSON.parse(c));
+        if (h && !(son?.z >= h.z)) son = h;
+      } catch {}
+    return son;
   },
   /* İmzası doğru ve içeriği geçerli olan hediyeyi döndürür, yoksa null */
   async dogrula(p) {
     try {
-      if (!p || typeof p.g !== 'string' || p.g.length > 600 || !Object.hasOwn(YONETICI, p.y)) return null;
-      if (!(await schnorr.verifyAsync(onaltiCoz(p.s), await hediyeOzet(p.g), onaltiCoz(YONETICI[p.y])))) return null;
-      const h = JSON.parse(p.g);
-      const sinir = h.tur === 'skin' ? 800 : h.tur === 'kasa' ? 10 : 0;
+      const h = await this.coz(p);
+      if (!h) return null;
+      const kasa = globalThis.KH?.K.kasalar.length || 17;
+      const sinir = h.tur === 'skin' ? kasa * 80 : h.tur === 'kasa' ? kasa : 0;
       const tam = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
       if (h.v !== 1 || !kimlikMi(h.id) || !tam(h.no, 0, sinir - 1) || !tam(h.adet, 1, 100) || !Number.isFinite(h.z)) return null;
       return { ...h, kimden: p.y };
@@ -987,18 +1015,19 @@ const yonetim = {
       return null;
     }
   },
-  /* Çevrimiçi oyunculara hediye kanalı: hediye gelince f(hediye), karşı taraf alınca alindi(id, kimlik) */
-  async kanal(f, alindi) {
+  /* Çevrimiçi oyunculara kanal: hediye gelince f(hediye), karşı taraf alınca alindi(id, kimlik), etkinlik değişince etk(durum) */
+  async kanal(f, alindi, etk) {
     const l = await lobiAc();
     if (!l) return null;
     const hat = new Hat(l.kanal, 'yonetim', async (v) => {
       if (v.t === 'a') return typeof v.id === 'string' && alindi(v.id, v.p);
+      if (v.t === 'e') return this.etkinlik(v).then((h) => h && etk?.(h));
       const h = v.t === 'h' && (await this.dogrula(v));
       if (!h || (h.kime !== l.ben && h.kime !== '*') || Math.abs(Date.now() - h.z) > 1800000) return;
       if (v.p !== l.ben && f(h)) hat.yolla({ t: 'a', p: l.ben, id: h.id }).catch(() => {});
     });
     await hat.ac();
-    return { yolla: (paket) => hat.yolla({ t: 'h', p: l.ben, ...paket }) };
+    return { yolla: (paket, t = 'h') => hat.yolla({ t, p: l.ben, ...paket }) };
   },
 };
 
