@@ -1,7 +1,7 @@
 /*
  * Oyunun Claude'dan indirilen klasöründen (index.html, game.js, a/) sitenin oyna/ klasörünü kurar.
  *
- *   npm i esbuild @noble/secp256k1
+ *   npm i esbuild @noble/secp256k1 sharp
  *   node araclar/kur.mjs <oyun klasörü>
  *
  * Site adresi araclar/adres.txt içindedir. Alan adı değişince o satırı değiştirip betiği yeniden çalıştır:
@@ -16,6 +16,7 @@ import { build } from 'esbuild';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { kucukler } from './kucult.mjs';
 
 const kok = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const oyun = resolve(process.argv[2] || '');
@@ -37,7 +38,7 @@ function uyarla(metin, liste, ad) {
  * kimse eski ve yeni dosyaları karışık kullanmaz.
  */
 const ozet = (...veri) => veri.reduce((h, v) => h.update(v), createHash('sha256')).digest('hex').slice(0, 10);
-const varlik = ozet(...readdirSync(join(oyun, 'a')).sort().flatMap((f) => [f, readFileSync(join(oyun, 'a', f))]));
+const varlik = ozet(readFileSync(join(kok, 'araclar/kucult.mjs')), ...readdirSync(join(oyun, 'a')).sort().flatMap((f) => [f, readFileSync(join(oyun, 'a', f))]));
 
 /* ---- oyun kodu ---- */
 const js = uyarla(
@@ -72,7 +73,14 @@ const js = uyarla(
     ['Mn("Bir kasa daha a\\xE7, "+es(Tr),"ince"', 'Mn("Bir kasa daha a\\xE7, "+(window.KH_BEDAVA?.(e.k)?"\\xFCcretsiz":es(Tr)),"ince"'],
     ['Kt("small","s",m?`${m}/80 sende`:`B\\u0131\\xE7a\\u011F\\u0131: ${d.bic[1]}`)', 'Kt("small","s",(m?`${m}/80 sende`:`B\\u0131\\xE7a\\u011F\\u0131: ${d.bic[1]}`)+(window.KH_HEDIYE?.(p)||""))'],
     ['get kol(){return ou}', 'skinBilgi:an,kasalar:Xs,nadir:zn,get kol(){return ou}'],
-    ['fetch("a/"+r)', `fetch("a/"+r+"?v=${varlik}")`],
+    // telefonda küçük resimler iner (bellek.kaynak.js, kucult.mjs)
+    ['fetch("a/"+r)', `fetch((window.KH_K?.[r]?"k/":"a/")+r+"?v=${varlik}")`],
+    ['url(a/skin_', 'url(${window.KH_K?"k":"a"}/skin_'],
+    ['await createImageBitmap(r,{imageOrientation:', 'await(window.KH_RESIM||createImageBitmap)(r,{imageOrientation:'],
+    ['$s.al(e,512)', '$s.al(e,window.KH_K?256:512)'],
+    ['.firin.al(t,1024)', '.firin.al(t,window.KH_K?512:1024)'],
+    ['vt.q==="dusuk"||vt.maxT<4096?1024:2048', 'window.KH_K?512:vt.q==="dusuk"||vt.maxT<4096?1024:2048'],
+    ['vt.q==="yuksek"?1.5:1)', 'vt.q==="yuksek"?1.5:window.KH_SEVIYE===1?1.35:1)'],
     // dokunmatik çubuk her açıda yürütür (jx, jy: dokun.js)
     ['i=e?(Qe.KeyW||Qe.ArrowUp?1:0)-(Qe.KeyS||Qe.ArrowDown?1:0):0', 'i=e?(Qe.KeyW||Qe.ArrowUp?1:0)-(Qe.KeyS||Qe.ArrowDown?1:0)+(Qe.jy||0):0'],
     ['n=e?(Qe.KeyD||Qe.ArrowRight?1:0)-(Qe.KeyA||Qe.ArrowLeft?1:0):0', 'n=e?(Qe.KeyD||Qe.ArrowRight?1:0)-(Qe.KeyA||Qe.ArrowLeft?1:0)+(Qe.jx||0):0'],
@@ -82,6 +90,10 @@ const js = uyarla(
   ],
   'game.js',
 );
+
+/* ---- telefonlar için küçük resimler ---- */
+rmSync(cikti, { recursive: true, force: true });
+const kucuk = await kucukler(join(oyun, 'a'), join(cikti, 'k'));
 
 /* ---- oyun sayfası ---- */
 const html = readFileSync(join(oyun, 'index.html'), 'utf8');
@@ -162,7 +174,8 @@ ${stil}
 </head>
 <body>
 <noscript><p style="padding:24px">Kum Hattı'nı oynamak için tarayıcında JavaScript açık olmalı.</p></noscript>
-${govde}<script src="ag.js"></script>
+${govde}<script>window.KH_KUCUK=${JSON.stringify(kucuk)}</script>
+<script src="ag.js"></script>
 <script src="dokun.js"></script>
 <script src="yonetim.js"></script>
 <script src="game.js"></script>
@@ -171,8 +184,6 @@ ${govde}<script src="ag.js"></script>
 `.replace('<header id="nav"><h1><img', '<header id="nav"><h1><a href="../"><img').replace(/(<header id="nav"><h1><a href="\.\.\/"><img[^>]*>)<\/h1>/, '$1</a></h1>');
 
 /* ---- yaz ---- */
-rmSync(cikti, { recursive: true, force: true });
-mkdirSync(cikti, { recursive: true });
 cpSync(join(oyun, 'a'), join(cikti, 'a'), { recursive: true });
 writeFileSync(join(cikti, 'game.js'), js);
 writeFileSync(join(cikti, 'index.html'), sayfa);
@@ -202,12 +213,13 @@ writeFileSync(join(cikti, 'surum.txt'), surum + '\n');
 // ilk açılışta inen dosyalar (gece haritası, skinler ve öbür silahlar sonradan iner), sunucunun sıkıştırdığı haliyle
 const inen = (f) => (/\.(json|js|svg|html)$/.test(f) ? gzipSync(readFileSync(f)).length : statSync(f).size);
 const sonradan = /^(s_|h_|gece|skin_|kasa_|lm_gece|gok_|reis_|meltem_|lodos_|poyraz_|karayel_)|_b\.webp$/;
-const MB = Math.round(
-  (readdirSync(join(cikti, 'a')).filter((f) => !sonradan.test(f)).reduce((t, f) => t + inen(join(cikti, 'a', f)), 0) + inen(join(cikti, 'game.js'))) / 1e6,
-);
+const ilkMB = (yol) =>
+  Math.round((readdirSync(join(cikti, 'a')).filter((f) => !sonradan.test(f)).reduce((t, f) => t + inen(join(cikti, yol(f), f)), 0) + inen(join(cikti, 'game.js'))) / 1e6);
+const MB = ilkMB(() => 'a');
+const telefonMB = ilkMB((f) => (kucuk[f] ? 'k' : 'a'));
 const tarih = new Date().toISOString().slice(0, 10);
 for (const ad of readdirSync(join(kok, 'araclar/sayfa')))
-  writeFileSync(join(kok, ad), readFileSync(join(kok, 'araclar/sayfa', ad), 'utf8').replaceAll('%ADRES%', ADRES).replaceAll('%TARIH%', tarih).replaceAll('%MB%', MB));
+  writeFileSync(join(kok, ad), readFileSync(join(kok, 'araclar/sayfa', ad), 'utf8').replaceAll('%ADRES%', ADRES).replaceAll('%TARIH%', tarih).replaceAll('%MB%', MB).replaceAll('%TELEFONMB%', telefonMB));
 writeFileSync(join(kok, '.nojekyll'), '');
 if (/github\.io$/.test(ADRES)) rmSync(join(kok, 'CNAME'), { force: true });
 else writeFileSync(join(kok, 'CNAME'), ADRES.replace(/^https?:\/\//, '') + '\n');
@@ -218,4 +230,4 @@ for (const [ad, boy] of Object.entries(boylar)) {
   const g = statSync(join(cikti, 'a', ad)).size;
   if (g !== boy) throw Error(`${ad}: ${boy} bayt beklenirken ${g}`);
 }
-console.log(`Tamam: ${Object.keys(boylar).length} oyun dosyası, ag.js ${statSync(join(cikti, 'ag.js')).size} bayt, dokun.js ${statSync(join(cikti, 'dokun.js')).size} bayt, ilk indirme ~${MB} MB, adres ${ADRES}`);
+console.log(`Tamam: ${Object.keys(boylar).length} oyun dosyası, ag.js ${statSync(join(cikti, 'ag.js')).size} bayt, dokun.js ${statSync(join(cikti, 'dokun.js')).size} bayt, ilk indirme ~${MB} MB (telefonda ~${telefonMB} MB), adres ${ADRES}`);

@@ -4,6 +4,8 @@
  * Telefonda ve tablette oyunun bütün tuşlarını ekrana taşır. Oyun kodunu değiştirmez:
  * hareketi KH.keys, bakışı ve ateşi KH.P, diğer işleri oyunun kendi tuş olayları üzerinden yapar.
  */
+import './bellek.kaynak.js';
+
 (() => {
   const dokunmatik = matchMedia('(pointer: coarse)').matches;
   const $ = (id) => document.getElementById(id);
