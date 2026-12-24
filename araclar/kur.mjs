@@ -81,6 +81,13 @@ const js = uyarla(
     ['.firin.al(t,1024)', '.firin.al(t,window.KH_K?512:1024)'],
     ['vt.q==="dusuk"||vt.maxT<4096?1024:2048', 'window.KH_K?512:vt.q==="dusuk"||vt.maxT<4096?1024:2048'],
     ['vt.q==="yuksek"?1.5:1)', 'vt.q==="yuksek"?1.5:window.KH_SEVIYE===1?1.35:1)'],
+    // ilk 5 raundu alan takım maçı kazanır, 4 raunt sonra taraflar değişir
+    ['FA=7,OA=6', 'FA=5,OA=4'],
+    // botlar maçtaki bir oyuncunun adını almasın
+    [
+      'Kv.filter(f=>!c.includes(f))[Bn()*(Kv.length-c.length)|0]',
+      '(y=>y[Bn()*y.length|0])(Kv.filter(f=>!c.includes(f)&&f!==this.ad&&![...this.ot.uye.values()].some(y=>y.n===f)))',
+    ],
     // dokunmatik çubuk her açıda yürütür (jx, jy: dokun.js)
     ['i=e?(Qe.KeyW||Qe.ArrowUp?1:0)-(Qe.KeyS||Qe.ArrowDown?1:0):0', 'i=e?(Qe.KeyW||Qe.ArrowUp?1:0)-(Qe.KeyS||Qe.ArrowDown?1:0)+(Qe.jy||0):0'],
     ['n=e?(Qe.KeyD||Qe.ArrowRight?1:0)-(Qe.KeyA||Qe.ArrowLeft?1:0):0', 'n=e?(Qe.KeyD||Qe.ArrowRight?1:0)-(Qe.KeyA||Qe.ArrowLeft?1:0)+(Qe.jx||0):0'],

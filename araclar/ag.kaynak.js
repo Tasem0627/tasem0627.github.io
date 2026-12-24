@@ -9,6 +9,7 @@
  * Rölelerden gelen her şey güvenilmezdir: boyutu ve biçimi burada, içeriği oyunun kendisinde denetlenir.
  */
 import { schnorr } from '@noble/secp256k1';
+import { Defter, iskelet, kayitliAn, kisa } from './defter.kaynak.js';
 import YONETICI from './yoneticiler.json'; // ad -> açık anahtar; gizli kodlar hiçbir dosyada durmaz
 
 const SURUM = 'kumhatti/1';
@@ -23,6 +24,16 @@ const AYAR = {
     'wss://nostr-01.yakihonne.com',
   ],
   buz: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }],
+  // ad kayıtlarını saklayan röleler (defter.kaynak.js)
+  defter: globalThis.KH_AG_AYAR?.nostr || [
+    'wss://relay.nostr.net',
+    'wss://relay.primal.net',
+    'wss://relay.snort.social',
+    'wss://nostr.sathoarder.com',
+    'wss://nos.lol',
+    'wss://relay.damus.io',
+    'wss://offchain.pub',
+  ],
   ...(globalThis.KH_AG_AYAR || {}),
 };
 
@@ -357,13 +368,52 @@ class Hat {
 /*
  * Harita yüklenirken ya da telefon uykudayken sayfa saniyelerce donabilir. O süre karşı tarafın suskunluğu değildir:
  * donma bitince herkesin son görülme zamanı donma kadar ileri alınır, yoksa sağlam bağlantılar yanlışlıkla kapanır.
+ * Arka plandaki sekmede ise zamanlayıcı dakikada bir çalışır ve bu da donma gibi görünür. Bu yüzden kimseye iki mesajı arasında
+ * bir dakikadan fazla eklenmez, yoksa ayrılanlar listede asılı kalır.
  */
+const EN_COK_EK = 60000;
+const ekler = new WeakMap();
 const donmaDuzelt = (oda, aralik, ...kumeler) => {
   const t = simdi();
   const dondu = t - (oda.sonTik ?? t) - aralik;
   oda.sonTik = t;
-  if (dondu > 1000) for (const k of kumeler) for (const x of k.values()) x.son += dondu;
+  if (dondu > 1000)
+    for (const k of kumeler)
+      for (const x of k.values()) {
+        const e = ekler.get(x);
+        const ek = e && e.son === x.son ? e.ek : 0;
+        const payi = Math.min(dondu, EN_COK_EK - ek);
+        x.son = Math.min(t, x.son + payi);
+        ekler.set(x, { ek: ek + payi, son: x.son });
+      }
   return t;
+};
+
+/*
+ * Yönetici adları korumalıdır. Yönetici her odada "bu odadaki şu kimlik benim" diye imzalı bir kanıt taşır; kanıtsız gelen
+ * "tasem" adı ekranda sıradan bir oyuncu adıyla görünür (eski ya da değiştirilmiş bir sayfa ne derse desin).
+ */
+const korumali = (() => {
+  const b = new Map();
+  return (ad) => {
+    if (typeof ad !== 'string') return '';
+    if (!b.has(ad)) {
+      if (b.size > 500) b.clear();
+      const i = iskelet(ad.slice(0, 32));
+      b.set(ad, Object.hasOwn(YONETICI, i) ? i : '');
+    }
+    return b.get(ad);
+  };
+})();
+const takma = (p) => 'Oyuncu' + (100 + ([...p].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7) % 900));
+const kanitGecerli = async (p, y) => {
+  try {
+    const [ad, s] = y;
+    if (!Object.hasOwn(YONETICI, ad) || typeof s !== 'string' || s.length !== 128) return '';
+    return (await schnorr.verifyAsync(onaltiCoz(s), await kanitOzet(ad, p), onaltiCoz(YONETICI[ad]))) ? ad : '';
+  } catch {
+    return '';
+  }
 };
 
 /* ---------- lobi ve grup: durumlar röleden yayınlanır ---------- */
@@ -382,6 +432,7 @@ class YayinOda {
   async ac() {
     await this.hat.ac();
     this.hat.vedaHazirla({ p: this.ben, b: 1 }).catch(() => {});
+    await this.kanitla();
     this.selamla();
     this.z = setInterval(() => this.tik(), 1000);
     this.kanalD = (a) => a && this.selamla();
@@ -392,13 +443,20 @@ class YayinOda {
   selamla() {
     for (const ms of [0, 450, 1500, 4000]) setTimeout(() => !this.cikti && this.gonder(1), ms);
   }
+  /* Yönetici koduyla girilince ya da çıkılınca bu odadaki kanıtı yenile */
+  async kanitla() {
+    this.kanit = yonetim.kanit ? await yonetim.kanit(this.ben) : null;
+  }
   gonder(selam) {
-    if (this.cikti) return;
+    if (this.cikti || this.uyku) return;
     clearTimeout(this.gz);
     this.gz = 0;
     this.sonG = simdi();
     this.sonY = this.js;
-    this.hat.yolla({ p: this.ben, q: ++this.q, d: this.d, ...(selam ? { h: 1 } : {}) }).catch(() => {});
+    this.hat.yolla({ p: this.ben, q: ++this.q, d: this.d, ...this.ekler(), ...(this.kanit ? { y: this.kanit } : {}), ...(selam ? { h: 1 } : {}) }).catch(() => {});
+  }
+  ekler() {
+    return {};
   }
   planla(ms) {
     if (this.gz || this.cikti) return;
@@ -427,6 +485,16 @@ class YayinOda {
     u.q = v.q;
     u.son = simdi();
     u.d = v.d && typeof v.d === 'object' ? v.d : undefined;
+    u.a = Array.isArray(v.a) ? v.a : [];
+    u.g = this.gorunen(v.p, u);
+    if (Array.isArray(v.y) && u.y !== v.y[1]) {
+      u.y = v.y[1];
+      kanitGecerli(v.p, v.y).then((ad) => {
+        u.yon = ad;
+        u.g = this.gorunen(v.p, u);
+        this.degisti();
+      });
+    }
     // kalabalık lobide herkes birden cevap vermesin; maç kuran her zaman cevap verir
     if (v.h && (this.d?.kh?.mc || Math.random() < 30 / (this.uye.size + 1))) this.planla(40 + Math.random() * Math.min(900, 60 * this.uye.size));
     this.degisti();
@@ -452,7 +520,12 @@ class YayinOda {
     return this.liste;
   }
   suz(u) {
-    return u.d;
+    return u.g;
+  }
+  /* Karşı tarafın durumunun oyuna gösterilen hali: kanıtsız yönetici adı değiştirilir */
+  gorunen(p, u) {
+    const ad = u.d && korumali(u.d.n);
+    return !ad || u.yon === ad ? u.d : { ...u.d, n: takma(p) };
   }
   connected() {
     return !this.cikti && this.kanal.acik;
@@ -487,12 +560,46 @@ class Lobi extends YayinOda {
   constructor(kanal) {
     super(kanal, 'lobi', { nabiz: 25000, omur: 75000, ara: 1200, sinir: 400 });
     this.kotu = new Map(); // bağlanılamayan maçlar bir süre listede gösterilmez
+    // Telefonda arka plana geçen sayfa birazdan dondurulur. Listede hayalet kalmasın diye hemen ayrıl, dönünce yeniden gel.
+    if (globalThis.matchMedia?.('(pointer:coarse)').matches) document.addEventListener('visibilitychange', () => this.uyu(document.hidden));
+  }
+  uyu(e) {
+    if (e === !!this.uyku) return;
+    if (e) this.veda();
+    this.uyku = e;
+    if (!e) this.selamla();
   }
   suz(u, t) {
-    const kh = u.d?.kh;
+    const kh = u.g?.kh;
     const kod = kh?.mc?.c;
-    if (!kod || (t - u.son < 40000 && !(this.kotu.get(String(kod).toLowerCase()) > t))) return u.d;
-    return { ...u.d, kh: { ...kh, mc: null } };
+    if (!kod || (t - u.son < 40000 && !(this.kotu.get(String(kod).toLowerCase()) > t))) return u.g;
+    return { ...u.g, kh: { ...kh, mc: null } };
+  }
+  /* Kimlik ve adın alındığı an: iki kişi aynı adla karşılaşırsa eski sahibi kalır (ad.kaynak.js) */
+  ekler() {
+    return { a: [kisa, kayitliAn(this.d?.kh?.n)] };
+  }
+  gorunen(p, u) {
+    const ad = u.d && korumali(u.d.kh?.n);
+    return !ad || u.yon === ad ? u.d : { ...u.d, kh: { ...u.d.kh, n: takma(p) } };
+  }
+  tik() {
+    // veda etmeden kapanmış sekme: aynı tarayıcının yenisi varsa (ya da o tarayıcı biziz) nabzı kesilince beklemeden sil
+    const son = this.sonGorulme();
+    for (const u of this.uye.values()) if (simdi() - u.son > 32000 && (u.a[0] === kisa || u.son < son.get(u.a[0]))) u.son = -1e9;
+    super.tik();
+  }
+  sonGorulme() {
+    const son = new Map();
+    for (const { a, son: t } of this.uye.values()) if (a[0]) son.set(a[0], Math.max(son.get(a[0]) ?? -1e9, t));
+    return son;
+  }
+  /* Şu an gerçekten bağlı olanlar, her tarayıcıdan yalnızca en son görülen sekme */
+  cevrimici() {
+    const son = this.sonGorulme();
+    return [...this.uye]
+      .filter(([, u]) => u.g?.kh?.n && simdi() - u.son < 35000 && !(u.son < son.get(u.a[0])))
+      .map(([p, u]) => ({ p, ad: String(u.g.kh.n), k: String(u.a[0] || ''), ilk: +u.a[1] || 0 }));
   }
   async join(ad) {
     ad = String(ad);
@@ -612,6 +719,7 @@ class MacOda {
     this.bag = new Map(); // doğrudan bağlantılar
     this.uye = new Map(); // görülen oyuncular: doğrudan ya da aktarılan
     this.gorulen = new Map(); // tanışma mesajı gelenler
+    this.yon = new Map(); // kanıtı doğrulanan yöneticiler
     this.kisiD = new Set();
     this.acilis = simdi();
     this.hat = new Hat(kanal, ad, (v) => this.al(v));
@@ -619,16 +727,20 @@ class MacOda {
   async ac() {
     await this.hat.ac();
     this.hat.vedaHazirla({ t: 'b', p: this.ben }).catch(() => {});
+    await this.kanitla();
     for (const ms of [0, 300, 900, 2000, 4000]) setTimeout(() => this.selam(), ms);
     this.z = setInterval(() => this.tik(), 500);
     this.kanalD = (a) => a && this.selam();
     this.kanal.dinle.add(this.kanalD);
     return this;
   }
+  async kanitla() {
+    this.kanit = yonetim.kanit ? await yonetim.kanit(this.ben) : null;
+  }
   selam(kime) {
     if (this.cikti) return;
     if (!kime) this.sonS = simdi();
-    this.hat.yolla({ t: 's', p: this.ben, ...(kime ? { a: kime } : {}) }).catch(() => {});
+    this.hat.yolla({ t: 's', p: this.ben, ...(this.kanit ? { y: this.kanit } : {}), ...(kime ? { a: kime } : {}) }).catch(() => {});
   }
   al(v) {
     if (v.p === this.ben || (v.a && v.a !== this.ben) || this.cikti) return;
@@ -647,6 +759,10 @@ class MacOda {
     }
     g.son = simdi();
     if (t === 's') {
+      if (Array.isArray(v.y) && g.y !== v.y[1]) {
+        g.y = v.y[1];
+        kanitGecerli(p, v.y).then((ad) => ad && this.yon.set(p, ad));
+      }
       if (b) return;
       if (this.ben < p) this.ara(p);
       else if (!v.a) this.selam(p);
@@ -753,6 +869,8 @@ class MacOda {
       return;
     }
     if (!d || typeof d !== 'object') return;
+    const ad = korumali(d.n);
+    if (ad && this.yon.get(kim) !== ad) d.n = takma(kim);
     const yeni = !u;
     if (yeni) {
       if (this.uye.size >= 12) return;
@@ -833,6 +951,7 @@ class MacOda {
  */
 const onaltiCoz = (s) => Uint8Array.from(String(s).match(/[0-9a-f]{2}/g) || [], (x) => parseInt(x, 16));
 const hediyeOzet = (g) => ozet(`${SURUM}/hediye|${g}`);
+const kanitOzet = (ad, p) => ozet(`${SURUM}/kimlik|${ad}|${p}`);
 const yonetim = {
   adlar: Object.keys(YONETICI),
   ben: null,
@@ -846,10 +965,13 @@ const yonetim = {
       const g = JSON.stringify({ v: 1, id: rast(14), z: Date.now(), ...h });
       return { y: ad, g, s: onalti(await schnorr.signAsync(await hediyeOzet(g), gizli)) };
     };
+    this.kanit = async (p) => [ad, onalti(await schnorr.signAsync(await kanitOzet(ad, p), gizli))];
+    kanitla();
     return true;
   },
   cik() {
-    this.ben = this.imzala = null;
+    this.ben = this.imzala = this.kanit = null;
+    kanitla();
   },
   /* İmzası doğru ve içeriği geçerli olan hediyeyi döndürür, yoksa null */
   async dogrula(p) {
@@ -883,13 +1005,19 @@ const yonetim = {
 /* ---------- oyuna açılan kapı ---------- */
 
 const odalar = new Set();
+const kanitla = () => {
+  for (const o of odalar) o.kanitla().then(() => (o.gonder ? o.gonder() : o.selam()));
+};
+const defter = new Defter(AYAR.defter);
 let lobi = null;
+let lobiO = null;
 const lobiAc = () =>
   (lobi ||= (async () => {
     if (!globalThis.RTCPeerConnection || !globalThis.crypto?.subtle || !globalThis.WebSocket) return null;
     const l = new Lobi(new Kanal());
     odalar.add(l);
     await l.ac();
+    lobiO = l;
     return l;
   })().catch((e) => (console.error(e), null)));
 
@@ -900,6 +1028,17 @@ addEventListener('pagehide', () => {
 globalThis.KH_AG = {
   use: (ad) => (ad === 'room' ? lobiAc() : Promise.resolve(null)),
   yonetim,
+  /* Adlar tek kişiliktir (defter.kaynak.js, ad.kaynak.js) */
+  adlar: {
+    iskelet,
+    kisa,
+    durum: (ad) => defter.durum(ad),
+    al: (ad) => defter.al(ad),
+    bayat: () => defter.bayat,
+    kayitliAn,
+    ben: () => lobiO?.ben || '',
+    cevrimici: () => lobiO?.cevrimici() || [],
+  },
   /* Grup kodunu bağlantı olarak paylaş */
   async davet(kod, uyar) {
     const url = `${location.origin}${location.pathname}#grup-${kod}`;

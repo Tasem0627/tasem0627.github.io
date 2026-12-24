@@ -1,10 +1,12 @@
 /*
  * Kum Hattı yönetim paneli ve hediyeler.
  *
- * Panel, takma adı yöneticilerden biri olana "Yönetim" sekmesi ve ad kutusunun altında bir düğme olarak görünür, gizli kodla
- * açılır (ag.kaynak.js, yonetim). .../oyna/#yonetim bağlantısı takma ada bakmadan kodu sorar ve kod sahibinin adını yazar.
+ * Yönetici adları (tasem, tasem2) korumalıdır: ad kutusuna yazan herkes gizli kodu görür, adı yalnızca kodu bilen alır
+ * (ag.kaynak.js, yonetim). Kod doğruysa "Yönetim" sekmesi açılır. .../oyna/#yonetim bağlantısı doğrudan kodu sorar.
  * Hediye alma kısmı herkeste çalışır: imzası doğrulanan hediye koleksiyona ya da hediye kasalara eklenir.
  */
+import { adKur } from './ad.kaynak.js';
+
 (() => {
   const DEPO = 'kumhatti-hediye'; // { k: {kasa no: adet}, a: [alınan hediye kimlikleri] }
   const ANAHTAR = 'kumhatti-yonetici'; // { ad, kod, sonsuz }
@@ -49,6 +51,7 @@
     const kayit = KH.kayit;
     const kol = K.kol;
     const bilgi = K.skinBilgi;
+    const AD = adKur(KH, window.KH_AG);
     const el = (e, c, t) => {
       const x = document.createElement(e);
       if (c) x.className = c;
@@ -127,9 +130,9 @@
     async function baglanti() {
       if (location.hash === '#yonetim' && K.mod === 'menu') {
         history.replaceState(null, '', location.pathname);
-        davetli = true;
         const kod = Y.ben !== adAnahtar() && oku(ANAHTAR, {}).kod;
         if (kod) await gir(kod);
+        davetli = !Y.ben;
         return panelAc();
       }
       const m = /^#hediye-([\w-]{40,1400})$/.exec(location.hash);
@@ -167,10 +170,10 @@
     sekme.hidden = true;
     document.getElementById('sek').append(sekme);
     // telefonda ad kutusu sayfanın altında, sekmeler üstte kalır: panelin düğmesi ad kutusunun hemen altında da dursun
-    const girisler = ['ad', 'ona'].map((id) => {
-      const g = dugme('Yönetim panelini aç', '', panelAc);
+    const girisler = AD.notlar.map((not) => {
+      const g = dugme('', '', panelAc);
       g.hidden = true;
-      document.getElementById(id).after(g);
+      not.after(g);
       return g;
     });
 
@@ -183,7 +186,7 @@
     }).then((k) => (kanal = k));
     const giden = new Map();
 
-    const adAnahtar = () => String(KH.mac.ad).trim().toLocaleLowerCase('tr-TR');
+    const adAnahtar = () => window.KH_AG.adlar.iskelet(KH.mac.ad);
     let sec = { tur: 'skin', no: 79 };
     let suz = 'knife';
     let ara = '';
@@ -199,10 +202,12 @@
 
     /* Yöneticinin kim olduğunu kod belirler: takma ad başkaysa kod sahibinin adı yazılır */
     async function gir(kod) {
-      const simdi = adAnahtar();
+      const simdi = AD.istenen || adAnahtar();
       for (const ad of [...Y.adlar].sort((a, b) => (b === simdi) - (a === simdi))) {
         if (!(await Y.gir(ad, kod))) continue;
-        if (adAnahtar() !== ad) KH.ui.adDeg(ad);
+        if (adAnahtar() !== ad) AD.koy(ad);
+        AD.istenen = null;
+        AD.soyle('');
         davetli = false;
         sonsuz = !!oku(ANAHTAR, {}).sonsuz;
         yaz(ANAHTAR, { ad, kod, sonsuz });
@@ -220,7 +225,7 @@
       l.append(i);
       const b = el('button', '', 'Paneli aç');
       durumE = el('p', 'durum');
-      f.append(el('h2', '', 'Yönetim'), el('p', '', `${Y.adlar.includes(adAnahtar()) ? KH.mac.ad + ' adına' : 'Sana'} verilen gizli kodu yaz. Bu cihazda bir kez yeter.`), l, b, durumE);
+      f.append(el('h2', '', 'Yönetim'), el('p', '', `${AD.istenen ? AD.istenen + ' adını almak için gizli' : 'Sana verilen gizli'} kodu yaz. Bu cihazda bir kez yeter.`), l, b, durumE);
       f.onsubmit = async (e) => {
         e.preventDefault();
         b.disabled = true;
@@ -251,7 +256,7 @@
     }
 
     function ciz() {
-      if (Y.ben !== adAnahtar()) return kilitCiz();
+      if (AD.istenen || Y.ben !== adAnahtar()) return kilitCiz();
       const sol = el('div', 'pan kd');
       const sag = el('div', 'sagk');
       const kdu = el('div', 'kdu');
@@ -414,42 +419,30 @@
       liste();
     }
 
-    /* Telefonda yazıp klavyeyi kapatmadan da ad kaydolsun: yönetici adı yazılınca bekleme */
-    for (const id of ['ad', 'ona']) {
-      const i = document.getElementById(id);
-      const bak = () => {
-        const yazilan = i.value.trim().toLocaleLowerCase('tr-TR');
-        if (yazilan !== adAnahtar() && Y.adlar.includes(yazilan)) KH.ui.adDeg(i.value);
-      };
-      let z;
-      i.addEventListener('input', () => {
-        clearTimeout(z);
-        z = setTimeout(bak, 500);
-      });
-      if (document.activeElement === i) bak(); // oyun yüklenirken yazılmış olabilir
-    }
+    /* Korumalı ad istenince ve açılışta: bu cihazda kodu kayıtlıysa sormadan gir */
+    const kayitliKodlaGir = async (ad) => {
+      const s = oku(ANAHTAR, null);
+      return s?.ad === ad && !!s.kod && (await gir(s.kod)) && (bolum.hidden || ciz(), true);
+    };
+    AD.korumaliIste = kayitliKodlaGir;
+    const ilkAd = adAnahtar();
+    if (Y.adlar.includes(ilkAd)) kayitliKodlaGir(ilkAd).then((oldu) => oldu || (adAnahtar() === ilkAd && !Y.ben && AD.korumaliBirak(ilkAd)));
 
-    /* Ad değişince sekme açılır ya da kapanır; kayıtlı kod varsa panel kendiliğinden açılır */
-    let sonAd = null;
-    setInterval(async () => {
+    /* Sekme ve düğmeler yöneticiye ve yönetici adı yazana görünür; yönetici adını değiştirirse panel kapanır */
+    setInterval(() => {
       goster();
       kisiDoldur();
-      const ad = adAnahtar();
-      const yetkili = Y.adlar.includes(ad);
-      sekme.hidden = !yetkili && !davetli;
-      for (const g of girisler) g.hidden = !yetkili || K.mod !== 'menu';
-      if (ad === sonAd) return;
-      sonAd = ad;
-      if (Y.ben && Y.ben !== ad) {
+      if (Y.ben && Y.ben !== adAnahtar()) {
         Y.cik();
         sonsuz = false;
       }
-      if (!yetkili) {
-        if (!davetli && !bolum.hidden && K.mod === 'menu') KH.ui.git('oyna');
-        return;
+      const acik = !!Y.ben || davetli || !!AD.istenen;
+      sekme.hidden = !acik;
+      for (const g of girisler) {
+        g.hidden = !(Y.ben || AD.istenen) || K.mod !== 'menu';
+        g.textContent = AD.istenen ? 'Gizli kodu yaz' : 'Yönetim panelini aç';
       }
-      const s = oku(ANAHTAR, null);
-      if (s?.ad === ad && s.kod && Y.ben !== ad && (await gir(s.kod)) && !bolum.hidden) ciz();
+      if (!acik && !bolum.hidden && K.mod === 'menu') KH.ui.git('oyna');
     }, 400);
   }
 })();
