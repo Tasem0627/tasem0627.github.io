@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kum Hattı: Tarayıcıda Ücretsiz 5'e 5 Nişancı Oyunu</title>
+<meta name="description" content="Kum Hattı, bilgisayarda ve telefonda tarayıcıdan oynanan ücretsiz 5'e 5 taktik nişancı oyunu. İndirme ve üyelik yok. Arkadaşlarınla ya da botlarla oyna.">
+<link rel="canonical" href="https://tasem0627.github.io/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#154a92">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kum Hattı">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Kum Hattı: Tarayıcıda Ücretsiz 5'e 5 Nişancı Oyunu">
+<meta property="og:description" content="İndirme ve üyelik yok. Bağlantıyı aç, sahil kasabasında 5'e 5 maça gir.">
+<meta property="og:url" content="https://tasem0627.github.io/">
+<meta property="og:image" content="https://tasem0627.github.io/gorsel/paylas.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kum Hattı logosu, arkada deniz kıyısında bir kasaba">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="simge.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="simge-180.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="yazi/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="yazi/overpass-tr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="yazi/overpass.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","@id":"https://tasem0627.github.io/#site","name":"Kum Hattı","alternateName":["Kum Hatti","Kum Hattı oyunu"],"url":"https://tasem0627.github.io/","inLanguage":"tr"},
+{"@type":["VideoGame","WebApplication"],"@id":"https://tasem0627.github.io/#oyun","name":"Kum Hattı","alternateName":"Kum Hatti","url":"https://tasem0627.github.io/","image":["https://tasem0627.github.io/gorsel/paylas.jpg","https://tasem0627.github.io/gorsel/giris-gunduz-2200.webp"],"description":"Kum Hattı, bilgisayarda ve telefonda tarayıcıdan oynanan ücretsiz 5'e 5 taktik nişancı oyunudur. Bir takım bombayı kurmaya çalışır, diğeri engeller. Boş yerleri botlar doldurur.","inLanguage":"tr","genre":["Taktik nişancı","Birinci şahıs nişancı"],"gamePlatform":"Web tarayıcısı","applicationCategory":"GameApplication","operatingSystem":"Windows, macOS, Linux, ChromeOS, Android, iOS","browserRequirements":"WebGL 2 destekleyen güncel tarayıcı","playMode":["https://schema.org/MultiPlayer","https://schema.org/SinglePlayer"],"numberOfPlayers":{"@type":"QuantitativeValue","minValue":1,"maxValue":10},"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"TRY"},"potentialAction":{"@type":"PlayAction","target":"https://tasem0627.github.io/oyna/"}}
+]}
+</script>
+<style>
+:root{--emaye:#154a92;--koyu:#0d3266;--dip:#081a37;--kemik:#f7f3e8;--kum:#e3c08c;--sardunya:#d5402b;--yazi:#14202c;--kenar:clamp(20px,5vw,72px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--emaye);color:var(--kemik);font:500 18px/1.55 Overpass,"DIN Alternate","Segoe UI",system-ui,sans-serif}
+img,svg{display:block;max-width:100%;height:auto}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0;padding:0}
+h2{font-weight:900;font-size:clamp(34px,4.7vw,62px);line-height:1.04;letter-spacing:-.018em;text-wrap:balance}
+h3{font-weight:800;font-size:21px;line-height:1.25}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1.5px}
+:focus-visible{outline:3px solid var(--kum);outline-offset:4px;border-radius:4px}
+.ic{max-width:1240px;margin-inline:auto;padding-inline:var(--kenar)}
+.blok{padding-block:clamp(72px,10vw,136px)}
+.oyna{display:inline-block;background:var(--kum);color:var(--yazi);font-weight:900;font-size:clamp(21px,2vw,26px);line-height:1;padding:24px 38px 18px;border-radius:10px;text-decoration:none;box-shadow:0 10px 28px #0005}
+.oyna:hover{background:#f3d5a4}.oyna:active{transform:translateY(1px)}
+
+/* giriş: aynı kasaba, kum çizgisinin iki yanında gündüz ve gece */
+.giris{position:relative;height:calc(100svh - 44px);min-height:600px;max-height:1180px;overflow:hidden;background:var(--dip);touch-action:pan-y;isolation:isolate}
+.giris picture,.giris picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.giris .gece{clip-path:polygon(62% 0,62% 100%,100% 100%,100% 0)}
+.giris::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(92% 84% at 0 100%,#081a37ea,#081a37a6 38%,#081a3700 74%),linear-gradient(#081a3773,#081a3700 20%)}
+#kum{position:absolute;top:0;left:0;z-index:0;pointer-events:none;will-change:transform}
+.giris .on{position:absolute;z-index:3;inset:auto 0 0;padding:0 var(--kenar) clamp(34px,5.4vh,64px);max-width:1520px;margin-inline:auto}
+.giris h1{font-size:clamp(19.5px,2.5vw,36px);font-weight:800;line-height:1.2;letter-spacing:-.008em;text-shadow:0 2px 14px #081a37}
+.giris h1 img{width:clamp(290px,37vw,600px);margin:0 0 6px -14px}
+.giris .bas{display:flex;flex-wrap:wrap;align-items:center;gap:18px 30px;margin-top:26px}
+.giris .bas p{max-width:34ch;text-shadow:0 1px 10px #081a37}
+.menu{position:absolute;z-index:3;inset:0 0 auto;display:flex;justify-content:flex-end;gap:6px clamp(16px,2.4vw,36px);flex-wrap:wrap;padding:24px var(--kenar);font-weight:700;text-shadow:0 1px 8px #081a37}
+.menu a{text-decoration:none;padding:6px 0}.menu a:hover{text-decoration:underline}
+#kaydir{position:absolute;z-index:4;right:var(--kenar);bottom:30px;width:180px;opacity:0;accent-color:var(--kum)}#kaydir:focus-visible{opacity:1}
+
+.ozet{font-size:clamp(23px,2.7vw,36px);line-height:1.36;font-weight:600;letter-spacing:-.008em;max-width:33ch;text-wrap:pretty}
+.ilk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr);gap:clamp(28px,5vw,76px);align-items:center}
+.ekran img{width:100%;border-radius:6px;box-shadow:0 0 0 3px var(--emaye),0 0 0 6px var(--kemik),0 26px 60px #0006}
+
+/* raunt: süreler gerçek ölçekte */
+.raunt{background:var(--koyu)}
+.sure{margin-top:clamp(36px,5vw,64px);--b:calc(100%/119);font-weight:800;font-size:clamp(15px,1.5vw,20px);line-height:1}
+.sure div{display:grid;grid-template-columns:14fr 105fr;gap:4px}
+.sure span{display:block;padding:20px 12px 14px;white-space:nowrap;overflow:hidden}
+.sure .h{background:var(--kum);color:var(--yazi);border-radius:8px 0 0 8px;padding-inline:0;text-align:center}
+.sure .c{background:var(--kemik);color:var(--yazi);border-radius:0 8px 8px 0;padding-left:20px}
+.sure .b{background:var(--sardunya);width:calc(var(--b)*40);margin:6px 0 0 calc(var(--b)*66);border-radius:8px;padding-left:20px}
+.uc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(24px,4vw,56px);margin-top:44px}
+.uc h3{display:flex;gap:12px;align-items:baseline}.uc h3::before{content:"";flex:none;width:14px;height:14px;border-radius:3px;background:var(--r)}
+.uc p{margin-top:8px;color:#dbe4f1}
+.kural{margin-top:40px;font-size:clamp(20px,2vw,25px);font-weight:700;line-height:1.4;max-width:46ch}
+
+/* kasaba planı */
+.plan{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:center}
+.kroki{position:relative;border-radius:6px;box-shadow:0 0 0 3px var(--emaye),0 0 0 6px var(--kemik),0 26px 60px #0006}
+.kroki img{width:100%;border-radius:6px}
+.kroki b{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:var(--emaye);color:var(--kemik);font-weight:700;font-size:clamp(12px,1.12vw,16px);line-height:1;padding:.72em .8em .48em;border-radius:5px;box-shadow:inset 0 0 0 1.5px var(--emaye),inset 0 0 0 3px #f7f3e8d9,0 3px 10px #0007}
+.kroki i{position:absolute;display:grid;place-items:center;border:3px solid var(--kemik);border-radius:4px;background:#d5402b66;font:900 clamp(26px,4vw,56px)/1 Overpass,sans-serif;padding-top:.14em;text-shadow:0 2px 10px #0009}
+.plan p{margin-top:20px}.plan p+p{margin-top:14px}
+
+/* silahlar: çarşı fiyat tahtası */
+.tahta{background:var(--kemik);color:var(--yazi)}
+.tahta .aciklama{max-width:56ch;margin-top:20px}
+table{width:100%;border-collapse:collapse;margin-top:clamp(28px,4vw,52px)}
+th,td{text-align:left;padding:16px 16px 12px 0;border-bottom:1.5px solid #14202c26;vertical-align:middle}
+thead th{font-weight:700;font-size:16px;color:#4a5a6b;padding-block:0 10px}
+tbody th{font-weight:900;font-size:clamp(24px,2.6vw,36px);line-height:1.05;letter-spacing:-.012em}
+tbody th small{display:block;font-weight:500;font-size:17px;letter-spacing:0;margin-top:5px;color:#4a5a6b}
+td.r{width:clamp(130px,24vw,300px)}td.r img{width:100%;filter:drop-shadow(0 6px 6px #14202c33)}
+.sayi{text-align:right;font-variant-numeric:tabular-nums;font-weight:800;font-size:clamp(19px,2vw,25px);white-space:nowrap}thead .sayi{font-size:16px;font-weight:700}
+.para{margin-top:28px;max-width:60ch}
+
+/* arkadaşlarla */
+.grup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.86fr);gap:clamp(36px,6vw,96px);align-items:center}
+.grup ol{list-style:none;counter-reset:a;margin-top:32px;display:grid;gap:20px}
+.grup li{counter-increment:a;display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px;align-items:start}
+.grup li::before{content:counter(a);font-weight:900;font-size:30px;line-height:1.12;color:var(--kum)}
+.levha{background:linear-gradient(170deg,#2a6cc6,var(--emaye) 45%,var(--koyu));border-radius:22px;box-shadow:inset 0 0 0 6px var(--emaye),inset 0 0 0 11px var(--kemik),0 28px 60px #0007,inset 0 14px 34px #fff2;text-align:center;padding:clamp(40px,5vw,68px) 24px clamp(30px,4vw,52px)}
+.levha p{font-weight:700;font-size:20px}.levha strong{display:block;font-weight:900;font-size:clamp(50px,7.4vw,104px);line-height:1;letter-spacing:.1em;margin:.22em -.1em 0 0}
+
+/* kasalar */
+.kasalar{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:34px clamp(14px,2vw,28px);margin-top:clamp(30px,4vw,54px)}
+.kasalar b{display:block;font-weight:800;font-size:20px;line-height:1.2;margin-top:2px}.kasalar span{display:block;font-size:16px;line-height:1.4;color:#d3def0}
+.altbilgi{max-width:58ch;margin-top:20px}
+
+/* tuşlar ve sorular */
+.iki{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:64px clamp(40px,7vw,112px)}
+.tus{display:grid;grid-template-columns:auto minmax(0,1fr);gap:15px 22px;margin-top:34px;align-items:center}
+.tus dt{display:flex;gap:5px;justify-content:flex-end}
+kbd{font:800 15px/1 Overpass,sans-serif;min-width:34px;text-align:center;background:var(--kemik);color:var(--yazi);border-radius:6px;padding:11px 10px 7px;box-shadow:0 3px 0 #b9b19b}
+details{border-bottom:1.5px solid #f7f3e840}details:first-of-type{margin-top:22px}
+summary{cursor:pointer;font-weight:800;font-size:21px;line-height:1.3;padding:20px 36px 15px 0;list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}summary::after{content:"";position:absolute;right:6px;top:27px;width:11px;height:11px;border:solid var(--kum);border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .18s}
+details[open] summary::after{transform:translateY(5px) rotate(-135deg)}details p{padding:0 24px 22px 0;color:#e4ebf5}
+
+.son{position:relative;min-height:min(86svh,860px);display:grid;align-items:end;background:var(--dip);isolation:isolate}
+.son picture,.son picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:40% 50%;z-index:-2}
+.son::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,#081a37f2,#081a3700 66%)}
+.son .ic{width:100%;padding-block:0 clamp(40px,6vw,72px)}.son .oyna{margin-top:28px}
+footer{background:var(--dip);color:#b8c6da;font-size:15.5px;line-height:1.55;padding-block:30px 40px}footer .ic{display:grid;gap:12px}footer p{max-width:92ch}
+
+@media(max-width:900px){
+ .ilk,.plan,.grup,.iki{grid-template-columns:minmax(0,1fr)}
+ .uc{grid-template-columns:minmax(0,1fr)}
+ .kasalar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kroki b{font-size:12px}.menu{justify-content:flex-start;padding-block:14px;font-size:15.5px;gap:4px 15px}
+}
+@media(max-width:620px){
+ body{font-size:17px}
+ .giris picture img{object-position:50% 50%}
+ .giris h1 img{width:min(88vw,360px)}
+ thead{position:absolute;clip-path:inset(50%)}
+ tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:end;border-bottom:1.5px solid #14202c26;padding-block:20px 14px}
+ th,td{border:0;padding:0}td.r{grid-column:1/-1;width:min(300px,86%);margin-bottom:6px}tbody th{grid-row:span 2}.sayi::before{content:attr(data-ad) " ";font-weight:500;font-size:15px;color:#4a5a6b}
+ .tus{gap:13px 14px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}summary::after{transition:none}}
+</style>
+</head>
+<body>
+<header class="giris" id="giris">
+  <picture><source media="(max-aspect-ratio:3/4)" srcset="gorsel/giris-gunduz-dik.avif" type="image/avif"><source media="(max-aspect-ratio:3/4)" srcset="gorsel/giris-gunduz-dik.webp"><source srcset="gorsel/giris-gunduz-1400.avif 1400w, gorsel/giris-gunduz-2200.avif 2200w" sizes="100vw" type="image/avif"><img src="gorsel/giris-gunduz-2200.webp" srcset="gorsel/giris-gunduz-1400.webp 1400w, gorsel/giris-gunduz-2200.webp 2200w" sizes="100vw" width="2200" height="1238" fetchpriority="high" alt="Kum Hattı'nın Kumburnu haritası gün batımında: denize bakan kasaba meydanı"></picture>
+  <picture class="gece"><source media="(max-aspect-ratio:3/4)" srcset="gorsel/giris-gece-dik.avif" type="image/avif"><source media="(max-aspect-ratio:3/4)" srcset="gorsel/giris-gece-dik.webp"><source srcset="gorsel/giris-gece-1400.avif 1400w, gorsel/giris-gece-2200.avif 2200w" sizes="100vw" type="image/avif"><img src="gorsel/giris-gece-2200.webp" srcset="gorsel/giris-gece-1400.webp 1400w, gorsel/giris-gece-2200.webp 2200w" sizes="100vw" width="2200" height="1238" alt="Aynı meydan gece: pencereler ve ışık zincirleri yanıyor"></picture>
+  <canvas id="kum" aria-hidden="true"></canvas>
+  <nav class="menu" aria-label="Sayfa"><a href="#raunt">Nasıl oynanır</a><a href="#silahlar">Silahlar</a><a href="#arkadaslar">Arkadaşlarla</a><a href="#sorular">Sorular</a></nav>
+  <div class="on">
+    <h1><img src="gorsel/logo.svg" width="1600" height="800" alt="Kum Hattı" fetchpriority="high">Tarayıcıda 5'e 5 taktik nişancı oyunu</h1>
+    <div class="bas"><a class="oyna" href="oyna/">Hemen oyna</a><p>Ücretsiz. İndirme ve üyelik yok. Bilgisayarda ve telefonda oynanır.</p></div>
+  </div>
+  <input id="kaydir" type="range" min="53" max="94" value="66" aria-label="Gündüz ile gece arasındaki kum çizgisini kaydır">
+</header>
+
+<main>
+<section class="blok">
+  <div class="ic ilk">
+    <p class="ozet">Kum Hattı bir sahil kasabasında geçer. Bir takım bombayı kurmaya çalışır, diğeri engeller. Rakip yoksa bekletmez, boş yerleri botlar doldurur.</p>
+    <figure class="ekran"><picture><source srcset="gorsel/mac.avif" type="image/avif"><img src="gorsel/mac.webp" width="1600" height="900" loading="lazy" alt="Kum Hattı'ndan maç görüntüsü: oyuncu Çarşı'dan meydana nişangâhla ateş ediyor, üstte raunt süresi ve skor var"></picture></figure>
+  </div>
+</section>
+
+<section class="blok raunt" id="raunt">
+  <div class="ic">
+    <h2>Bir raunt iki dakika sürer</h2>
+    <div class="sure" role="img" aria-label="Rauntun süreleri: 14 saniye hazırlık, 1 dakika 45 saniye çatışma. Kurulan bomba 40 saniyede patlar.">
+      <div><span class="h">14 sn</span><span class="c">1 dakika 45 saniye</span></div>
+      <span class="b">40 saniye</span>
+    </div>
+    <div class="uc">
+      <div style="--r:var(--kum)"><h3>Hazırlan</h3><p>Herkes başladığı yerde bekler. Bu sürede silahını ve zırhını alırsın.</p></div>
+      <div style="--r:var(--kemik)"><h3>Bölgeyi al ya da koru</h3><p>Saldıranlar bombayı A ya da B bölgesine kurmaya çalışır. Savunanlar onları durdurur.</p></div>
+      <div style="--r:var(--sardunya)"><h3>Bombayı çöz</h3><p>Bomba kurulunca 40 saniyede patlar. Çözmek 6 saniye sürer, çözme kitin varsa 3 saniye.</p></div>
+    </div>
+    <p class="kural">7 raunt kazanan takım maçı alır. 6 raunt sonra taraflar değişir.</p>
+  </div>
+</section>
+
+<section class="blok">
+  <div class="ic plan">
+    <figure class="kroki"><picture><source srcset="gorsel/plan.avif" type="image/avif"><img src="gorsel/plan.webp" width="1240" height="1176" loading="lazy" alt="Kumburnu haritasının kuşbakışı planı: solda sahildeki A bölgesi, sağda depodaki B bölgesi, ortada meydan"></picture>
+      <i style="left:12.8%;top:28.4%;width:11.3%;height:17.3%">A</i><i style="left:77.4%;top:28.4%;width:19.3%;height:18.1%">B</i>
+      <b style="left:18.4%;top:50%">Sahil</b><b style="left:87%;top:50.6%">Depo</b><b style="left:47%;top:56%">Meydan</b><b style="left:68.6%;top:49.2%">Kemer</b><b style="left:52.6%;top:78.4%">Çarşı</b><b style="left:44%;top:6.4%">Kuzey caddesi</b><b style="left:44%;top:93.4%">Güney caddesi</b></figure>
+    <div>
+      <h2>Kumburnu, gündüz ve gece</h2>
+      <p>Dar sokaklar, açık bir meydan ve deniz boyunca uzanan sahil. Saldıranlar Güney caddesinden, savunanlar Kuzey caddesinden başlar.</p>
+      <p>Aynı kasaba gece bambaşka oynanır: ay ışığı, sokak lambaları ve karanlık köşeler. Grubunla hangisinde oynayacağınızı oylarsınız.</p>
+    </div>
+  </div>
+</section>
+
+<section class="blok tahta" id="silahlar">
+  <div class="ic">
+    <h2>Silahların dördü adını rüzgârdan alır</h2>
+    <p class="aciklama">Poyraz, Karayel, Lodos ve Meltem. Her rauntun başında cebindeki paraya göre silahını seçersin.</p>
+    <table>
+      <thead><tr><th scope="col"><span hidden>Görsel</span></th><th scope="col">Silah</th><th scope="col" class="sayi">Şarjör</th><th scope="col" class="sayi">Fiyat</th></tr></thead>
+      <tbody>
+      <tr><td class="r"><img src="gorsel/silah-rifle.webp" width="620" height="248" loading="lazy" alt="KH-7 piyade tüfeği"></td><th scope="row">KH-7<small>Piyade tüfeği</small></th><td class="sayi" data-ad="Şarjör">30</td><td class="sayi" data-ad="Fiyat">$900</td></tr>
+      <tr><td class="r"><img src="gorsel/silah-reis.webp" width="620" height="248" loading="lazy" alt="Reis ağır tüfek"></td><th scope="row">Reis<small>Ağır tüfek</small></th><td class="sayi" data-ad="Şarjör">30</td><td class="sayi" data-ad="Fiyat">$950</td></tr>
+      <tr><td class="r"><img src="gorsel/silah-poyraz.webp" width="620" height="248" loading="lazy" alt="Poyraz keskin nişancı tüfeği"></td><th scope="row">Poyraz<small>Keskin nişancı</small></th><td class="sayi" data-ad="Şarjör">8</td><td class="sayi" data-ad="Fiyat">$1.000</td></tr>
+      <tr><td class="r"><img src="gorsel/silah-lodos.webp" width="620" height="248" loading="lazy" alt="Lodos av tüfeği"></td><th scope="row">Lodos<small>Av tüfeği</small></th><td class="sayi" data-ad="Şarjör">8</td><td class="sayi" data-ad="Fiyat">$700</td></tr>
+      <tr><td class="r"><img src="gorsel/silah-meltem.webp" width="620" height="248" loading="lazy" alt="Meltem hafif makineli"></td><th scope="row">Meltem<small>Hafif makineli</small></th><td class="sayi" data-ad="Şarjör">32</td><td class="sayi" data-ad="Fiyat">$600</td></tr>
+      <tr><td class="r"><img src="gorsel/silah-karayel.webp" width="620" height="248" loading="lazy" alt="Karayel ağır tabanca"></td><th scope="row">Karayel<small>Ağır tabanca</small></th><td class="sayi" data-ad="Şarjör">8</td><td class="sayi" data-ad="Fiyat">$400</td></tr>
+      <tr><td class="r"><img src="gorsel/silah-pistol.webp" width="620" height="248" loading="lazy" alt="P9 tabanca"></td><th scope="row">P9<small>Tabanca, maça bununla başlarsın</small></th><td class="sayi" data-ad="Şarjör">12</td><td class="sayi">Sende</td></tr>
+      </tbody>
+    </table>
+    <p class="para">Kazanılan raunt $1.500, kaybedilen $1.000, her düşürme $300 getirir. Paran yettiğince zırh da alabilirsin.</p>
+  </div>
+</section>
+
+<section class="blok raunt" id="arkadaslar">
+  <div class="ic grup">
+    <div>
+      <h2>Arkadaşlarınla aynı takımda oyna</h2>
+      <ol>
+        <li>Oyunda "Grup kur"a bas. Beş haneli grup kodun çıkar.</li>
+        <li>"Davet et"e bas, kopyalanan bağlantıyı en fazla dört arkadaşına gönder.</li>
+        <li>Herkes "Oyuna gir"e basınca aynı takımda maça girersiniz.</li>
+      </ol>
+    </div>
+    <div class="levha" aria-hidden="true"><p>Grup kodu</p><strong>KUM55</strong></div>
+  </div>
+</section>
+
+<section class="blok">
+  <div class="ic">
+    <h2>10 kasa, 800 skin</h2>
+    <p class="altbilgi">Kasaları maçta kazandığın oyun parasıyla açarsın. Gerçek parayla satılan hiçbir şey yok.</p>
+    <ul class="kasalar">
+      <li><img src="oyna/a/kasa_ebru.webp" width="600" height="460" loading="lazy" alt="Ebru kasası"><b>Ebru</b><span>Suyun üstünde dans eden boyalar</span></li>
+      <li><img src="oyna/a/kasa_iznik.webp" width="600" height="460" loading="lazy" alt="İznik kasası"><b>İznik</b><span>Kobalt, turkuaz ve mercan çiniler</span></li>
+      <li><img src="oyna/a/kasa_buz.webp" width="600" height="460" loading="lazy" alt="Poyraz kasası"><b>Poyraz</b><span>Kuzey rüzgârının dondurduğu renkler</span></li>
+      <li><img src="oyna/a/kasa_deniz.webp" width="600" height="460" loading="lazy" alt="Mercan kasası"><b>Mercan</b><span>Ege sularının altındaki dünya</span></li>
+      <li><img src="oyna/a/kasa_volkan.webp" width="600" height="460" loading="lazy" alt="Volkan kasası"><b>Volkan</b><span>Kara bazalt ve akan kor</span></li>
+      <li><img src="oyna/a/kasa_gok.webp" width="600" height="460" loading="lazy" alt="Samanyolu kasası"><b>Samanyolu</b><span>Yıldız tozu ve uzak galaksiler</span></li>
+      <li><img src="oyna/a/kasa_kilim.webp" width="600" height="460" loading="lazy" alt="Kilim kasası"><b>Kilim</b><span>Yörük tezgâhından ilmek ilmek</span></li>
+      <li><img src="oyna/a/kasa_neon.webp" width="600" height="460" loading="lazy" alt="Neon kasası"><b>Neon</b><span>Gece sürüşü ve elektrik</span></li>
+      <li><img src="oyna/a/kasa_bahar.webp" width="600" height="460" loading="lazy" alt="Bahar kasası"><b>Bahar</b><span>Kiraz çiçeği, gelincik, zeytin dalı</span></li>
+      <li><img src="oyna/a/kasa_saray.webp" width="600" height="460" loading="lazy" alt="Saray kasası"><b>Saray</b><span>Altın varak ve ipek lakeler</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="blok raunt" id="sorular">
+  <div class="ic iki">
+    <div>
+      <h2>Tuşlar</h2>
+      <p class="altbilgi">Telefonda aynı işlerin hepsi ekrandaki düğmelerle yapılır.</p>
+      <dl class="tus">
+        <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Yürü, iki kez W ile koş</dd>
+        <dt><kbd>Sol tık</kbd></dt><dd>Ateş et</dd>
+        <dt><kbd>Sağ tık</kbd></dt><dd>Nişan al</dd>
+        <dt><kbd>B</kbd></dt><dd>Silah ve zırh al</dd>
+        <dt><kbd>R</kbd></dt><dd>Şarjör değiştir</dd>
+        <dt><kbd>E</kbd></dt><dd>Bombayı kur ya da çöz</dd>
+        <dt><kbd>C</kbd></dt><dd>Eğil</dd>
+        <dt><kbd>Boşluk</kbd></dt><dd>Zıpla</dd>
+        <dt><kbd>Q</kbd></dt><dd>Nabız saati: duvarın arkasındaki rakibi kısa süre gösterir</dd>
+        <dt><kbd>M</kbd></dt><dd>Haritayı aç</dd>
+      </dl>
+    </div>
+    <div>
+      <h2>Sık sorulanlar</h2>
+      <details open><summary>Kum Hattı ücretsiz mi?</summary><p>Evet. İndirme, üyelik ya da ödeme yok. Oyunu açıp takma adını yazman yeterli.</p></details>
+      <details><summary>Telefonda oynanır mı?</summary><p>Evet. Telefonunu yan çevir: solda hareket çubuğu, sağda ateş, nişan ve zıplama düğmeleri çıkar. İlk açılışta oyun yaklaşık 17 MB indirir, mümkünse Wi-Fi ile aç.</p></details>
+      <details><summary>Tek başıma oynayabilir miyim?</summary><p>Evet. Maçta boş kalan yerleri botlar doldurur. Antrenman modunda da tek başına çalışabilirsin.</p></details>
+      <details><summary>Oyun yavaş çalışıyor, ne yapmalıyım?</summary><p>Ayarlar'da görüntü kalitesini Düşük yap. Otomatik ayar da yavaşlayınca kaliteyi kendisi düşürür.</p></details>
+      <details><summary>Param ve skinlerim kaydolur mu?</summary><p>Evet, kullandığın tarayıcıda saklanır. Tarayıcı verilerini silersen ya da başka bilgisayara geçersen baştan başlarsın.</p></details>
+      <details><summary>Arkadaşımla aynı maça giremiyorum, neden?</summary><p>Bazı okul, iş yeri ve mobil ağlar oyuncuların birbirine bağlanmasını engeller. Biriniz başka bir ağdan bağlanmayı denesin.</p></details>
+      <details><summary>Bilgilerim nasıl korunuyor?</summary><p>Site hesap istemez, çerez kullanmaz. Takma adın ve genel sohbete yazdıkların oyundaki herkese görünür. Maçta oyuncular birbirine doğrudan bağlanır, bu yüzden IP adresin o maçtaki oyunculara açıktır.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="son">
+  <picture><source srcset="gorsel/sahil-gece.avif" type="image/avif"><img src="gorsel/sahil-gece.webp" width="1920" height="1080" loading="lazy" alt="Kumburnu sahili gece: palmiyeler, sokak lambası ve deniz"></picture>
+  <div class="ic"><h2>Kasaba seni bekliyor</h2><a class="oyna" href="oyna/">Hemen oyna</a></div>
+</section>
+</main>
+
+<footer><div class="ic">
+  <p>Kum Hattı özgün bir oyundur. İnsan modeli MakeHuman verisinden (CC0) alınmıştır. Hareket verisi mocap.cs.cmu.edu kaynağındandır; veri tabanı NSF EIA-0196217 desteğiyle oluşturulmuştur. Yazı tipi Overpass'tır (SIL Open Font License).</p>
+</div></footer>
+
+<script>
+(() => {
+  const giris = document.getElementById('giris'), gece = giris.querySelector('.gece'), tuval = document.getElementById('kum'), kaydir = document.getElementById('kaydir');
+  const c = tuval.getContext('2d'), az = matchMedia('(prefers-reduced-motion: reduce)');
+  const N = 30, sik = (x) => Math.min(.94, Math.max(W > 760 ? .53 : .4, x));
+  const egri = (v) => Math.sin(v * 4.3 + .35) * .7 + Math.sin(v * 9.7 + 1.9) * .17;
+  let W = 0, H = 0, gen = 0, gn = 0, d = 1, yer = az.matches ? .66 : 1.12, hedef = .66, son = 0, gorunur = true, bekliyor = 0, basili = false;
+
+  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+  const tane = Array.from({ length: 900 }, () => ({ v: Math.random(), o: gauss(), b: .7 + Math.random() * 1.3, h: .012 + Math.random() * .03, r: Math.random() }));
+  const renk = ['#fff4da', '#f6d9a2', '#e3c08c', '#d9a35c', '#b97a3a'];
+
+  function olc() {
+    W = giris.clientWidth; H = giris.clientHeight; d = Math.min(devicePixelRatio || 1, 2);
+    gn = Math.min(76, W * .085); gen = Math.ceil(gn * 2 + 96);
+    tuval.width = gen * d; tuval.height = H * d; tuval.style.width = gen + 'px'; tuval.style.height = H + 'px';
+  }
+  function ciz(dt) {
+    let p = '';
+    for (let i = 0; i <= N; i++) { const v = i / N; p += (yer * W + egri(v) * gn).toFixed(1) + 'px ' + (v * 100).toFixed(2) + '%,'; }
+    gece.style.clipPath = 'polygon(' + p + '100% 100%,100% 0)';
+    tuval.style.transform = 'translateX(' + (yer * W - gen / 2).toFixed(1) + 'px)';
+    c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, gen, H);
+    const m = gen / 2, kal = (v) => 2.2 + 4.6 * Math.sin(Math.PI * Math.min(1, v * .9 + .08)) + Math.sin(v * 23) * .7;
+    const serit = (s, e, dolgu) => {
+      c.beginPath();
+      for (let i = 0; i <= 90; i++) { const v = i / 90; c.lineTo(m + egri(v) * gn + kal(v) * s, v * H); }
+      for (let i = 90; i >= 0; i--) { const v = i / 90; c.lineTo(m + egri(v) * gn + kal(v) * e, v * H); }
+      c.fillStyle = dolgu; c.fill();
+    };
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#fae3b0'); g.addColorStop(.55, '#eebf76'); g.addColorStop(1, '#e79a4c');
+    serit(-1, 1, g); serit(.35, 1, '#c47d3c99'); serit(-1, -.72, '#fffaf0cc');
+    for (const t of tane) {
+      t.v += t.h * dt; if (t.v > 1) { t.v = 0; t.o = gauss(); }
+      const u = Math.abs(t.o); c.globalAlpha = (1 - u * .72) * .92; c.fillStyle = renk[(t.r * 5) | 0];
+      c.fillRect(m + egri(t.v) * gn + t.o * 40 * (.4 + t.v * .8), t.v * H, t.b, t.b);
+    }
+    c.globalAlpha = 1;
+  }
+  function kare(t) {
+    bekliyor = 0;
+    const dt = Math.min(.05, (t - son) / 1000 || 0); son = t;
+    yer += (hedef - yer) * (az.matches ? 1 : 1 - Math.exp(-dt * 4.2));
+    ciz(az.matches ? 0 : dt);
+    if (gorunur && !document.hidden && (!az.matches || Math.abs(hedef - yer) > .0005)) iste();
+  }
+  const iste = () => { bekliyor ||= requestAnimationFrame(kare); };
+  const git = (e) => { hedef = sik((e.clientX - giris.getBoundingClientRect().left) / W); kaydir.value = hedef * 100; iste(); };
+
+  giris.addEventListener('pointerdown', (e) => { basili = true; if (!e.target.closest('a,button,input')) git(e); });
+  addEventListener('pointerup', () => { basili = false; }); addEventListener('pointercancel', () => { basili = false; });
+  giris.addEventListener('pointermove', (e) => { if ((e.pointerType === 'mouse' || basili) && !e.target.closest('a,button,input')) git(e); });
+  kaydir.addEventListener('input', () => { hedef = sik(kaydir.value / 100); iste(); });
+  new IntersectionObserver(([g]) => { gorunur = g.isIntersecting; if (gorunur) iste(); }).observe(giris);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) iste(); });
+  new ResizeObserver(() => { olc(); iste(); }).observe(giris);
+  olc(); iste();
+
+})();
+</script>
+</body>
+</html>

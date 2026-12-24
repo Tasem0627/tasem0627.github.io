@@ -1,0 +1,160 @@
+/*
+ * Oyunun Claude'dan indirilen klasöründen (index.html, game.js, a/) sitenin oyna/ klasörünü kurar.
+ *
+ *   npm i esbuild @noble/secp256k1
+ *   node araclar/kur.mjs <oyun klasörü>
+ *
+ * Site adresi araclar/adres.txt içindedir. Alan adı değişince o satırı değiştirip betiği yeniden çalıştır:
+ * bütün sayfalar, site haritası ve (kendi alan adınsa) CNAME dosyası yeni adrese göre yazılır.
+ *
+ * Oyun dosyaları değiştirilmeden alınır; yalnızca aşağıdaki "uyarlama" listesi uygulanır.
+ * Listedeki bir satır oyunda bulunamazsa betik durur, sessizce bozuk site üretmez.
+ */
+import { gzipSync } from 'node:zlib';
+import { build } from 'esbuild';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const kok = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const oyun = resolve(process.argv[2] || '');
+const cikti = join(kok, 'oyna');
+const ADRES = readFileSync(join(kok, 'araclar/adres.txt'), 'utf8').trim().replace(/\/$/, '');
+if (!process.argv[2] || !existsSync(join(oyun, 'game.js'))) throw Error('Kullanım: node araclar/kur.mjs <oyun klasörü>');
+
+function uyarla(metin, liste, ad) {
+  for (const [eski, yeni, adet = 1] of liste) {
+    const n = metin.split(eski).length - 1;
+    if (n !== adet) throw Error(`${ad}: "${eski.slice(0, 60)}" ${adet} kez beklenirken ${n} kez bulundu`);
+    metin = metin.split(eski).join(yeni);
+  }
+  return metin;
+}
+
+/* ---- oyun kodu ---- */
+const js = uyarla(
+  readFileSync(join(oyun, 'game.js'), 'utf8'),
+  [
+    // çok oyunculu bağlantı artık sitenin kendi ağ katmanından (ag.js) gelir
+    ['window.claude', 'window.KH_AG', 3],
+    // "Davet et" düğmesi grup bağlantısını kopyalar
+    [
+      'let u=document.createElement("claude-share");u.hidden=!0,u.append(i("Davet et","ince",()=>{}));',
+      'let u=i("Davet et","ince",()=>window.KH_AG?.davet(t.grupKod,y=>this.uyar(y)));',
+    ],
+    ['\\xC7ok oyunculu i\\xE7in Claude hesab\\u0131yla a\\xE7\\u0131lm\\u0131\\u015F olmal\\u0131', '\\u0130nternetini kontrol edip tekrar dene'],
+    // yavaş bağlantılarda maça girmek için daha uzun bekle (oyuncu bulununca hemen devam eder)
+    ['sure:s=3800', 'sure:s=7000'],
+    // dokunmatik çubuk her açıda yürütür (jx, jy: dokun.js)
+    ['i=e?(Qe.KeyW||Qe.ArrowUp?1:0)-(Qe.KeyS||Qe.ArrowDown?1:0):0', 'i=e?(Qe.KeyW||Qe.ArrowUp?1:0)-(Qe.KeyS||Qe.ArrowDown?1:0)+(Qe.jy||0):0'],
+    ['n=e?(Qe.KeyD||Qe.ArrowRight?1:0)-(Qe.KeyA||Qe.ArrowLeft?1:0):0', 'n=e?(Qe.KeyD||Qe.ArrowRight?1:0)-(Qe.KeyA||Qe.ArrowLeft?1:0)+(Qe.jx||0):0'],
+    ['"Kapatmak i\\xE7in M"', '"Kapatmak i\\xE7in "+(document.body.classList.contains("dokun")?"dokun":"M")'],
+    // telefonda otomatik kalite hafif ayarla başlar
+    ['Sn.q==="oto"?"yuksek":Sn.q', 'Sn.q==="oto"?(matchMedia("(pointer:coarse)").matches?"dusuk":"yuksek"):Sn.q'],
+  ],
+  'game.js',
+);
+
+/* ---- oyun sayfası ---- */
+const html = readFileSync(join(oyun, 'index.html'), 'utf8');
+const bas = html.indexOf('<style>\n:root{color-scheme:dark');
+const son = html.indexOf('</style>', bas);
+const govdeSon = html.indexOf('<script src="game.js"></script>');
+if (bas < 0 || son < 0 || govdeSon < 0) throw Error('index.html beklenen biçimde değil');
+const stil = html.slice(bas + 8, son).replace(/--claude-[a-z]+:[^;}]+;?/g, '');
+const govde = uyarla(
+  html.slice(son + 8, govdeSon),
+  [
+    ['<claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share>', ''],
+    ['alt="Kum Hattı" width="1600" height="800"></h1><div id="iz">', 'alt="Kum Hattı" width="1600" height="800" fetchpriority="high"></h1><div id="iz">'],
+  ],
+  'index.html',
+);
+if (/claude/i.test(stil + govde + js)) throw Error('Claude\'a özel bir parça kalmış');
+
+const baslik = "Kum Hattı Oyna: Tarayıcıda 5'e 5 Nişancı Oyunu";
+const aciklama = "Kum Hattı'nı tarayıcında aç ve hemen oyna. Ücretsiz, indirme ve üyelik yok. 5'e 5 takım maçı, boş yerleri botlar doldurur.";
+const sayfa = `<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${baslik}</title>
+<meta name="description" content="${aciklama}">
+<link rel="canonical" href="${ADRES}/oyna/">
+<meta name="theme-color" content="#14202c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kum Hattı">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kum Hattı">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="${baslik}">
+<meta property="og:description" content="${aciklama}">
+<meta property="og:url" content="${ADRES}/oyna/">
+<meta property="og:image" content="${ADRES}/gorsel/paylas.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="48x48">
+<link rel="icon" href="../simge.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../simge-180.png">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="preload" href="../yazi/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../yazi/overpass-tr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="game.js" as="script">
+<link rel="stylesheet" href="../yazi/overpass.css">
+<style>[hidden]{display:none!important}img{max-width:100%}
+${stil}
+/* site */
+#nav h1 a{display:block}
+</style>
+</head>
+<body>
+<noscript><p style="padding:24px">Kum Hattı'nı oynamak için tarayıcında JavaScript açık olmalı.</p></noscript>
+${govde}<script src="ag.js"></script>
+<script src="dokun.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
+`.replace('<header id="nav"><h1><img', '<header id="nav"><h1><a href="../"><img').replace(/(<header id="nav"><h1><a href="\.\.\/"><img[^>]*>)<\/h1>/, '$1</a></h1>');
+
+/* ---- yaz ---- */
+rmSync(cikti, { recursive: true, force: true });
+mkdirSync(cikti, { recursive: true });
+cpSync(join(oyun, 'a'), join(cikti, 'a'), { recursive: true });
+writeFileSync(join(cikti, 'game.js'), js);
+writeFileSync(join(cikti, 'index.html'), sayfa);
+await build({
+  entryPoints: { ag: join(kok, 'araclar/ag.kaynak.js'), dokun: join(kok, 'araclar/dokun.kaynak.js') },
+  outdir: cikti,
+  bundle: true,
+  minify: true,
+  format: 'iife',
+  target: 'es2021',
+  legalComments: 'eof',
+  logLevel: 'warning',
+});
+
+/* ---- ana sayfa ve Google dosyaları ---- */
+// ilk açılışta inen dosyalar (gece haritası, skinler ve öbür silahlar sonradan iner), sunucunun sıkıştırdığı haliyle
+const inen = (f) => (/\.(json|js|svg|html)$/.test(f) ? gzipSync(readFileSync(f)).length : statSync(f).size);
+const sonradan = /^(s_|h_|gece|skin_|kasa_|lm_gece|gok_|reis_|meltem_|lodos_|poyraz_|karayel_)|_b\.webp$/;
+const MB = Math.round(
+  (readdirSync(join(cikti, 'a')).filter((f) => !sonradan.test(f)).reduce((t, f) => t + inen(join(cikti, 'a', f)), 0) + inen(join(cikti, 'game.js'))) / 1e6,
+);
+const tarih = new Date().toISOString().slice(0, 10);
+for (const ad of readdirSync(join(kok, 'araclar/sayfa')))
+  writeFileSync(join(kok, ad), readFileSync(join(kok, 'araclar/sayfa', ad), 'utf8').replaceAll('%ADRES%', ADRES).replaceAll('%TARIH%', tarih).replaceAll('%MB%', MB));
+writeFileSync(join(kok, '.nojekyll'), '');
+if (/github\.io$/.test(ADRES)) rmSync(join(kok, 'CNAME'), { force: true });
+else writeFileSync(join(kok, 'CNAME'), ADRES.replace(/^https?:\/\//, '') + '\n');
+
+/* ---- denetle: yükleme çubuğunun beklediği her dosya yerinde mi ---- */
+const boylar = JSON.parse(/window\.KH_SIZES=(\{.*?\})/.exec(html)[1]);
+for (const [ad, boy] of Object.entries(boylar)) {
+  const g = statSync(join(cikti, 'a', ad)).size;
+  if (g !== boy) throw Error(`${ad}: ${boy} bayt beklenirken ${g}`);
+}
+console.log(`Tamam: ${Object.keys(boylar).length} oyun dosyası, ag.js ${statSync(join(cikti, 'ag.js')).size} bayt, dokun.js ${statSync(join(cikti, 'dokun.js')).size} bayt, ilk indirme ~${MB} MB, adres ${ADRES}`);
