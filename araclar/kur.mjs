@@ -56,6 +56,14 @@ const js = uyarla(
     ],
     ['i!==this.no)return this.ot.cik();this.girdi(t,e)}catch(n){if(i!==this.no)return;this.hal="bos",this.hazir=!1,',
      'i!==this.no)return this.ot.cik();this.ot.vazgec=null;this.girdi(t,e)}catch(n){if(i!==this.no)return;this.ot.vazgec=null;let y=this.gr.uye.get(this.gr.lider)?.mk;if(y&&y.z!==this.mkZ)return this.hal="bos",this.mkZ=y.z,this.macaGir(y.c,y.h);this.hal="bos",this.hazir=!1,'],
+    // hediye kasalar ve yöneticinin sonsuz kasası ücretsiz açılır (yonetim.js)
+    ['if(this.donuyor||!i.hazir||i.para<Tr)return;this.acilis=!0,i.harca(Tr);', 'if(this.donuyor||!i.hazir||!window.KH_BEDAVA?.(t)&&i.para<Tr)return;this.acilis=!0,window.KH_BEDAVA?.(t,1)||i.harca(Tr);'],
+    ['o=e.hazir&&e.para>=Tr;', 'o=e.hazir&&(window.KH_BEDAVA?.(t)||e.para>=Tr);'],
+    ['a.append("Kasay\\u0131 a\\xE7",Kt("small","",es(Tr)))', 'a.append("Kasay\\u0131 a\\xE7",Kt("small","",window.KH_BEDAVA?.(t)?"\\xDCcretsiz":es(Tr)))'],
+    ['_.disabled=n.para<Tr', '_.disabled=!window.KH_BEDAVA?.(e.k)&&n.para<Tr'],
+    ['Mn("Bir kasa daha a\\xE7, "+es(Tr),"ince"', 'Mn("Bir kasa daha a\\xE7, "+(window.KH_BEDAVA?.(e.k)?"\\xFCcretsiz":es(Tr)),"ince"'],
+    ['Kt("small","s",m?`${m}/80 sende`:`B\\u0131\\xE7a\\u011F\\u0131: ${d.bic[1]}`)', 'Kt("small","s",(m?`${m}/80 sende`:`B\\u0131\\xE7a\\u011F\\u0131: ${d.bic[1]}`)+(window.KH_HEDIYE?.(p)||""))'],
+    ['get kol(){return ou}', 'skinBilgi:an,kasalar:Xs,nadir:zn,get kol(){return ou}'],
     // dokunmatik çubuk her açıda yürütür (jx, jy: dokun.js)
     ['i=e?(Qe.KeyW||Qe.ArrowUp?1:0)-(Qe.KeyS||Qe.ArrowDown?1:0):0', 'i=e?(Qe.KeyW||Qe.ArrowUp?1:0)-(Qe.KeyS||Qe.ArrowDown?1:0)+(Qe.jy||0):0'],
     ['n=e?(Qe.KeyD||Qe.ArrowRight?1:0)-(Qe.KeyA||Qe.ArrowLeft?1:0):0', 'n=e?(Qe.KeyD||Qe.ArrowRight?1:0)-(Qe.KeyA||Qe.ArrowLeft?1:0)+(Qe.jx||0):0'],
@@ -126,6 +134,7 @@ ${stil}
 <noscript><p style="padding:24px">Kum Hattı'nı oynamak için tarayıcında JavaScript açık olmalı.</p></noscript>
 ${govde}<script src="ag.js"></script>
 <script src="dokun.js"></script>
+<script src="yonetim.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
@@ -138,7 +147,7 @@ cpSync(join(oyun, 'a'), join(cikti, 'a'), { recursive: true });
 writeFileSync(join(cikti, 'game.js'), js);
 writeFileSync(join(cikti, 'index.html'), sayfa);
 await build({
-  entryPoints: { ag: join(kok, 'araclar/ag.kaynak.js'), dokun: join(kok, 'araclar/dokun.kaynak.js') },
+  entryPoints: { ag: join(kok, 'araclar/ag.kaynak.js'), dokun: join(kok, 'araclar/dokun.kaynak.js'), yonetim: join(kok, 'araclar/yonetim.kaynak.js') },
   outdir: cikti,
   bundle: true,
   minify: true,

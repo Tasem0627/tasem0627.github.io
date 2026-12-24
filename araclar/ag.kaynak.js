@@ -9,6 +9,7 @@
  * Rölelerden gelen her şey güvenilmezdir: boyutu ve biçimi burada, içeriği oyunun kendisinde denetlenir.
  */
 import { schnorr } from '@noble/secp256k1';
+import YONETICI from './yoneticiler.json'; // ad -> açık anahtar; gizli kodlar hiçbir dosyada durmaz
 
 const SURUM = 'kumhatti/1';
 const AYAR = {
@@ -824,6 +825,61 @@ class MacOda {
   }
 }
 
+/* ---------- yönetim: imzalı hediyeler ---------- */
+
+/*
+ * Takma adı herkes değiştirebilir, bu yüzden yöneticiyi ad değil gizli kod belirler. Koddan bir imza anahtarı türer.
+ * Her hediye bu anahtarla imzalanır ve alan oyuncu imzayı buradaki açık anahtarla doğrular: kodu bilmeyen hediye gönderemez.
+ */
+const onaltiCoz = (s) => Uint8Array.from(String(s).match(/[0-9a-f]{2}/g) || [], (x) => parseInt(x, 16));
+const hediyeOzet = (g) => ozet(`${SURUM}/hediye|${g}`);
+const yonetim = {
+  adlar: Object.keys(YONETICI),
+  ben: null,
+  async gir(ad, kod) {
+    const m = await crypto.subtle.importKey('raw', yaz8.encode(String(kod).toUpperCase().replace(/[^A-Z0-9]/g, '')), 'PBKDF2', false, ['deriveBits']);
+    const tuz = yaz8.encode(`${SURUM}/yonetici/${ad}`);
+    const gizli = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: tuz, iterations: 200000 }, m, 256));
+    if (!Object.hasOwn(YONETICI, ad) || onalti(schnorr.getPublicKey(gizli)) !== YONETICI[ad]) return false;
+    this.ben = ad;
+    this.imzala = async (h) => {
+      const g = JSON.stringify({ v: 1, id: rast(14), z: Date.now(), ...h });
+      return { y: ad, g, s: onalti(await schnorr.signAsync(await hediyeOzet(g), gizli)) };
+    };
+    return true;
+  },
+  cik() {
+    this.ben = this.imzala = null;
+  },
+  /* İmzası doğru ve içeriği geçerli olan hediyeyi döndürür, yoksa null */
+  async dogrula(p) {
+    try {
+      if (!p || typeof p.g !== 'string' || p.g.length > 600 || !Object.hasOwn(YONETICI, p.y)) return null;
+      if (!(await schnorr.verifyAsync(onaltiCoz(p.s), await hediyeOzet(p.g), onaltiCoz(YONETICI[p.y])))) return null;
+      const h = JSON.parse(p.g);
+      const sinir = h.tur === 'skin' ? 800 : h.tur === 'kasa' ? 10 : 0;
+      const tam = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
+      if (h.v !== 1 || !kimlikMi(h.id) || !tam(h.no, 0, sinir - 1) || !tam(h.adet, 1, 100) || !Number.isFinite(h.z)) return null;
+      return { ...h, kimden: p.y };
+    } catch {
+      return null;
+    }
+  },
+  /* Çevrimiçi oyunculara hediye kanalı: hediye gelince f(hediye), karşı taraf alınca alindi(id, kimlik) */
+  async kanal(f, alindi) {
+    const l = await lobiAc();
+    if (!l) return null;
+    const hat = new Hat(l.kanal, 'yonetim', async (v) => {
+      if (v.t === 'a') return typeof v.id === 'string' && alindi(v.id, v.p);
+      const h = v.t === 'h' && (await this.dogrula(v));
+      if (!h || (h.kime !== l.ben && h.kime !== '*') || Math.abs(Date.now() - h.z) > 1800000) return;
+      if (v.p !== l.ben && f(h)) hat.yolla({ t: 'a', p: l.ben, id: h.id }).catch(() => {});
+    });
+    await hat.ac();
+    return { yolla: (paket) => hat.yolla({ t: 'h', p: l.ben, ...paket }) };
+  },
+};
+
 /* ---------- oyuna açılan kapı ---------- */
 
 const odalar = new Set();
@@ -843,6 +899,7 @@ addEventListener('pagehide', () => {
 
 globalThis.KH_AG = {
   use: (ad) => (ad === 'room' ? lobiAc() : Promise.resolve(null)),
+  yonetim,
   /* Grup kodunu bağlantı olarak paylaş */
   async davet(kod, uyar) {
     const url = `${location.origin}${location.pathname}#grup-${kod}`;

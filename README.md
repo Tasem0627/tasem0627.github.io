@@ -11,6 +11,7 @@ Site: https://tasem0627.github.io
 - `araclar/`: siteyi kuran betik ve kaynaklar
   - `ag.kaynak.js`: çok oyunculu bağlantı (lobi, grup, maç)
   - `dokun.kaynak.js`: telefon kontrolleri
+  - `yonetim.kaynak.js`: yönetim paneli ve hediyeler. `yoneticiler.json` içinde yalnızca açık anahtarlar durur, gizli kodlar durmaz.
   - `sayfa/`: ana sayfa, 404, robots.txt ve site haritası şablonları
   - `adres.txt`: sitenin adresi
 
