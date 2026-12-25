@@ -70,36 +70,44 @@ export function karPatlamasi(KH, yer, n = 700) {
   };
 }
 
-/* Havai fişek: patlamalar [zaman, x, y, z, renk, yarıçap] */
+/* Havai fişek: patlamalar [zaman, x, y, z, renk, yarıçap]. Her kıvılcımın ardında birkaç nokta kuyruk olur. */
 export function havaiFisek(KH, liste, dusuk) {
   const T = KH.THREE;
   const r = rastgele(17);
-  const N = dusuk ? 90 : 170;
+  const N = dusuk ? 64 : 120;
+  const IZ = dusuk ? 5 : 8;
   const yon = [];
   const bas = [];
   const ren = [];
   const kay = [];
+  const yer = [];
   for (const [t, x, y, z, c, R] of liste) {
     const k = new T.Color(c);
+    const h0 = r() * T2;
     for (let i = 0; i < N; i++) {
       const h = 1 - (2 * (i + 0.5)) / N;
-      const a = i * 2.39996;
+      const a = i * 2.39996 + h0;
       const q = Math.sqrt(1 - h * h);
-      const s = R * (0.86 + 0.2 * r());
-      yon.push(cos(a) * q * s, h * s, sin(a) * q * s);
-      bas.push(x, y, z, t);
-      const b = r() < 0.16;
-      ren.push(b ? 9 : k.r * 9 + 0.6, b ? 8 : k.g * 9 + 0.6, b ? 6 : k.b * 9 + 0.6);
-      kay.push(r());
+      const s = R * (0.82 + 0.26 * r());
+      const b = r() < 0.14;
+      const f = r();
+      for (let j = 0; j < IZ; j++) {
+        yon.push(cos(a) * q * s, h * s, sin(a) * q * s);
+        yer.push(x, y, z);
+        bas.push(x, y, z, t);
+        const g = (1 - j / IZ) ** 1.5 * (j ? 0.6 : 1);
+        ren.push((b ? 1 : k.r) * g, (b ? 0.85 : k.g) * g, (b ? 0.6 : k.b) * g);
+        kay.push(f, j / IZ);
+      }
     }
   }
   const u = { uT: { value: -1 }, uPx: { value: 800 } };
   const p = nokta(
     KH,
-    { position: [bas.filter((_, i) => i % 4 < 3), 3], bas: [bas, 4], yon: [yon, 3], renk: [ren, 3], kay: [kay, 1] },
+    { position: [yer, 3], bas: [bas, 4], yon: [yon, 3], renk: [ren, 3], kay: [kay, 2] },
     u,
-    `attribute vec4 bas; attribute vec3 yon,renk; attribute float kay; uniform float uT,uPx; varying vec3 vR; void main(){ float t=uT-bas.w; vR=vec3(0.); gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=0.; if(t<0.||t>3.4)return; vec3 p=bas.xyz+yon*(1.-exp(-t*2.6))+vec3(.4*t,-1.05*t*t,0.); vec4 mv=viewMatrix*vec4(p,1.); float s=(1.-smoothstep(1.1,3.2+kay*.2,t)); float kir=t>1.5?.55+.9*step(.55,fract(sin(kay*913.+floor(uT*22.))*43758.5)):1.; vR=renk*s*kir*(1.+3.*exp(-t*9.)); gl_PointSize=clamp(.17*uPx/max(1.,-mv.z)*(1.+.8*exp(-t*6.)),1.6,34.); gl_Position=projectionMatrix*mv; }`,
-    'varying vec3 vR; void main(){ float r=length(gl_PointCoord*2.-1.); if(r>1.)discard; gl_FragColor=vec4(vR*(smoothstep(.42,.12,r)+.22*exp(-r*r*5.)),1.); }',
+    `attribute vec4 bas; attribute vec3 yon,renk; attribute vec2 kay; uniform float uT,uPx; varying vec3 vR; void main(){ float t0=uT-bas.w; float t=t0-kay.y*min(.34,t0*.5); vR=vec3(0.); gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=0.; if(t0<0.||t0>3.2)return; vec3 p=bas.xyz+yon*(1.-exp(-t*2.5))+vec3(.4*t,-1.15*t*t,0.); vec4 mv=viewMatrix*vec4(p,1.); float s=1.-smoothstep(1.,2.9+kay.x*.3,t0); float kir=t0>1.4?.45+1.1*step(.5,fract(sin(kay.x*913.+floor(uT*20.))*43758.5)):1.; vR=(renk*5.2+renk*renk*3.)*s*kir*(1.+2.2*exp(-t0*8.)); gl_PointSize=clamp(.42*uPx/max(1.,-mv.z)*(1.-.55*kay.y)*(1.+.7*exp(-t0*6.)),2.4,60.); gl_Position=projectionMatrix*mv; }`,
+    'varying vec3 vR; void main(){ float r=length(gl_PointCoord*2.-1.); if(r>1.)discard; gl_FragColor=vec4(vR*(smoothstep(.46,.06,r)+.16*exp(-r*r*5.)),1.); }',
     EKLE(T),
   );
   p.renderOrder = 5;

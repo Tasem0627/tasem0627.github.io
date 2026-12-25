@@ -162,12 +162,14 @@ function babaGeo(KH) {
   y.ekle('boya', new T.TorusGeometry(0.425, 0.045, 8, 34), '#120d0b', { p: [0, 0.26, 0], r: [Math.PI / 2, 0, 0], s: [1, 0.93, 1.35] });
   y.ekle('altin', yumusakKutu(T, 0.17, 0.14, 0.04, 0.015, 2), ALTIN, { p: [0, 0.26, 0.428] });
   y.ekle('boya', yumusakKutu(T, 0.09, 0.07, 0.05, 0.01, 2), '#120d0b', { p: [0, 0.26, 0.432] });
+  // bacaklar ayrı: gövde dönünce kızağın içinde kalırlar
+  const b = new Yapi(KH);
   for (const s of [-1, 1]) {
-    y.ekle('kumas', kol(T, [s * 0.17, 0.06, 0.12], [s * 0.21, 0.1, 0.56], 0.15, 0.12, 14), KIRMIZI);
-    y.ekle('kumas', kol(T, [s * 0.21, 0.08, 0.58], [s * 0.21, -0.18, 0.64], 0.115, 0.1, 14), KIRMIZI);
-    y.ekle('kumas', new T.TorusGeometry(0.105, 0.045, 8, 18), BEYAZ, { p: [s * 0.21, -0.17, 0.635], r: [Math.PI / 2, 0, 0], boya: tuy });
-    y.ekle('boya', kol(T, [s * 0.21, -0.2, 0.64], [s * 0.21, -0.32, 0.66], 0.095, 0.09, 12), '#17110d');
-    y.ekle('boya', kure(T, 14), '#17110d', { s: [0.095, 0.075, 0.16], p: [s * 0.21, -0.35, 0.74] });
+    b.ekle('kumas', kol(T, [s * 0.17, 0.06, 0.12], [s * 0.21, 0.1, 0.56], 0.15, 0.12, 14), KIRMIZI);
+    b.ekle('kumas', kol(T, [s * 0.21, 0.08, 0.58], [s * 0.21, -0.18, 0.64], 0.115, 0.1, 14), KIRMIZI);
+    b.ekle('kumas', new T.TorusGeometry(0.105, 0.045, 8, 18), BEYAZ, { p: [s * 0.21, -0.17, 0.635], r: [Math.PI / 2, 0, 0], boya: tuy });
+    b.ekle('boya', kol(T, [s * 0.21, -0.2, 0.64], [s * 0.21, -0.32, 0.66], 0.095, 0.09, 12), '#17110d');
+    b.ekle('boya', kure(T, 14), '#17110d', { s: [0.095, 0.075, 0.16], p: [s * 0.21, -0.35, 0.74] });
   }
   // sol kol dizginleri tutar
   y.ekle('kumas', kol(T, [0.33, 0.62, 0.02], [0.42, 0.42, 0.26], 0.115, 0.09, 14), KIRMIZI);
@@ -202,13 +204,12 @@ function babaGeo(KH) {
   o.ekle('kumas', new T.TorusGeometry(0.075, 0.034, 8, 18), BEYAZ, { p: [0, 0.27, 0], r: [Math.PI / 2, 0, 0], boya: tuy });
   o.ekle('kumas', kure(T, 14), '#1d3a2a', { s: [0.072, 0.09, 0.045], p: [0, 0.38, 0] });
   o.ekle('kumas', kol(T, [0.05, 0.34, 0], [0.105, 0.39, 0], 0.028, 0.026, 8), '#1d3a2a');
-  return { govde: y.geo(), ust: k.geo().kumas, alt: o.geo().kumas };
+  return { govde: y.geo(), bacak: b.geo(), ust: k.geo().kumas, alt: o.geo().kumas };
 }
 
 /* ---------- hepsi birlikte ---------- */
 // geyiklerin kızağa uzaklığı (m) ve yana kayması; sonuncusu önder
 const DIZI = [[3.35, -0.62], [3.35, 0.62], [5.35, -0.62], [5.35, 0.62], [7.35, -0.62], [7.35, 0.62], [9.3, 0]];
-const HIZ = 13;
 
 export function kizakYap(KH) {
   const T = KH.THREE;
@@ -229,6 +230,10 @@ export function kizakYap(KH) {
   kizak.add(baba);
   const bg = babaGeo(KH);
   agla(bg.govde, baba);
+  const bacak = new T.Group();
+  bacak.position.copy(baba.position);
+  kizak.add(bacak);
+  agla(bg.bacak, bacak);
   const omuz = new T.Group();
   omuz.position.set(-0.33, 0.64, 0.02);
   baba.add(omuz);
@@ -325,6 +330,46 @@ export function kizakYap(KH) {
     hedef.updateMatrix();
     return hiz;
   };
+  /*
+   * Kızağın d metre önündeki duruş: hızlı uçarken yolun kendisinde (dönüşte sıra kıvrılır), yavaşken kızağın tam önünde.
+   * Sonuç O'nun matrisinde.
+   */
+  const duz = new T.Matrix4();
+  const P0 = new T.Vector3();
+  const P1 = new T.Vector3();
+  const Q0 = new T.Quaternion();
+  const Q1 = new T.Quaternion();
+  const BIR = new T.Vector3(1, 1, 1);
+  const onde = (yol, t, d, x, hiz) => {
+    duz.makeTranslation(x, 0, d).premultiply(kizak.matrix).decompose(P0, Q0, w);
+    const k = yum(4, 9, hiz);
+    if (k > 0) {
+      dur(yol, t + d / Math.max(hiz, 5), x, O);
+      O.updateMatrix();
+      O.matrix.decompose(P1, Q1, w);
+      P0.lerp(P1, k);
+      Q0.slerp(Q1, k);
+    }
+    O.position.copy(P0);
+    O.quaternion.copy(Q0);
+    O.scale.copy(BIR);
+    O.updateMatrix();
+  };
+  /* Sağ kol: üst kolun ve ön kolun yönleri (Noel Baba'nın ekseninde). 0 dizgin, 1 el sallama, 2 kutu kaldırma */
+  const UST0 = new T.Vector3(-0.13, -0.02, 0.24).normalize();
+  const DIK = new T.Vector3(0, 1, 0);
+  const qU = [0, 1, 2].map(() => new T.Quaternion());
+  const qF = [0, 1, 2].map(() => new T.Quaternion());
+  const kolDur = (e, t) => {
+    const s8 = sin(t * 8.6);
+    [[-0.28, -0.62, 0.74], [-0.95, 0.02 + 0.05 * s8, 0.32], [-0.82, 0.5, 0.28]].forEach((q, i) => qU[i].setFromUnitVectors(UST0, v.set(...q).normalize()));
+    [[0.5, 0, 0.8], [-0.12 + 0.42 * s8, 1, 0.22], [-0.05, 1, 0.1]].forEach((q, i) => qF[i].setFromUnitVectors(DIK, v.set(...q).normalize()));
+    const i = e >= 1 ? 1 : 0;
+    const k = kis(e - i);
+    omuz.quaternion.copy(qU[i]).slerp(qU[i + 1], k);
+    Q1.copy(qF[i]).slerp(qF[i + 1], k);
+    dirsek.quaternion.copy(omuz.quaternion).invert().multiply(Q1);
+  };
   const omuzN = [[-0.13, 0.96, 0.42], [0.13, 0.96, 0.42], [-0.13, 0.98, -0.42], [0.13, 0.98, -0.42]];
   return {
     kok,
@@ -332,19 +377,16 @@ export function kizakYap(KH) {
     baba,
     /* yol: zamana göre yer; t: saniye; el: sağ kolun hali 0 dizgin, 1 el sallama, 2 kutu kaldırma; kos: dörtnal 0..1 */
     kur(yol, t, { el = 0, kos = 1, px = 800, toz: tz = 1, bak = 0 } = {}) {
-      dur(yol, t, 0, kizak);
+      const hiz = dur(yol, t, 0, kizak);
       kizak.position.y += 0.05 * sin(t * 2.7);
+      kizak.updateMatrix();
       kizak.updateMatrixWorld(true);
       /* Noel Baba */
       baba.rotation.set(0.02 * sin(t * 3.1), bak * 0.55, 0.03 * sin(t * 2.3));
-      const s = kis(el);
-      const k2 = kis(el - 1);
-      omuz.rotation.set(ara(ara(0.25, -0.75, s), -1.35, k2), ara(0.35, 0.1, s), ara(0.1, -0.95, s) * (1 - k2 * 0.7));
-      dirsek.rotation.set(ara(ara(1.3, 0.1, s), 0.4, k2), 0, s * (1 - k2) * (0.35 + 0.55 * sin(t * 8.5)) + ara(-0.5, 0, s));
+      kolDur(el, t);
       /* geyikler */
       DIZI.forEach(([d, x], i) => {
-        const ti = t + d / HIZ;
-        dur(yol, ti, x, O);
+        onde(yol, t, d, x, hiz);
         const f = t * 7.6 + i * 1.9 + (i % 2) * 0.6;
         const z = kos * 0.09 * sin(f + 0.6);
         O.position.y += z;
@@ -376,11 +418,12 @@ export function kizakYap(KH) {
       });
       for (const g of [...govde, siyah, ust, alt]) g.instanceMatrix.needsUpdate = true;
       /* dizginler: Noel Baba'nın elinden önder geyiğe */
-      const el0 = v.set(0.2, 1.3, 0.4).applyMatrix4(kizak.matrixWorld).clone();
+      baba.updateMatrixWorld(true);
+      const el0 = v.set(0.2, 0.44, 0.63).applyMatrix4(baba.matrixWorld).clone();
       for (let s0 = 0; s0 < 2; s0++)
         for (let i = 0; i < ipN; i++) {
           const q = i / (ipN - 1);
-          dur(yol, t + (q * 9.4) / HIZ, (s0 ? 1 : -1) * ara(0.2, 0.27, q) * (q > 0.93 ? (1 - q) / 0.07 : 1), O);
+          onde(yol, t, q * 9.4, (s0 ? 1 : -1) * ara(0.2, 0.27, q) * (q > 0.93 ? (1 - q) / 0.07 : 1), hiz);
           v.set(0, 1.27 - 0.12 * sin(q * Math.PI * 4) ** 2, 0).applyMatrix4(O.matrix);
           v.lerp(el0, 1 - yum(0, 0.16, q));
           ipP.set([v.x, v.y + 0.011, v.z, v.x, v.y - 0.011, v.z], (s0 * ipN + i) * 6);

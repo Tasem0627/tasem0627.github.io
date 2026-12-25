@@ -14,6 +14,7 @@ import { saatKur } from './etkinlik/saat.js';
 (() => {
   const DEPO = 'kumhatti-hediye'; // { k: {kasa no: adet}, a: [alınan hediye kimlikleri] }
   const ANAHTAR = 'kumhatti-yonetici'; // { ad, kod, sonsuz }
+  const PAKET = 'kumhatti-etkinlik-paket'; // bilinen son etkinlik durumunun imzalı hali { y, g, s }
   const oku = (ad, yoksa) => {
     try {
       return JSON.parse(localStorage.getItem(ad)) || yoksa;
@@ -120,8 +121,22 @@ import { saatKur } from './etkinlik/saat.js';
       sira.push(h);
       return true;
     }
+    /* NOEL sürerken oyunda olan herkese bir Yılbaşı Karambiti. Saniyede bir bakılır: ekranı o an donan, sekmesi arkada kalan
+       ya da sayfayı yenileyen de geri gelince alır. Aynı kimlik ikinci kez sayılmaz, her tarayıcıya yılda bir tane. */
+    const KARAMBIT = K.kasalar.findIndex((k) => k.id === 'yilbasi') * 80 + 79;
+    setInterval(() => {
+      const { n } = E.ham;
+      if (!n || E.sabit) return;
+      const t = (E.simdi() - n) / 1000;
+      if (t >= 0 && t <= E.NOEL && depo.n !== n) {
+        depo.n = n;
+        yaz(DEPO, depo);
+      }
+      if (depo.n !== n || t < E.NOEL - E.SON + 9) return;
+      if (al({ id: `noel-karambit-${E.yeniYil}`, tur: 'skin', no: KARAMBIT, adet: 1, kimden: 'Noel Baba' }) && kayit.takili('knife') == null) kayit.tak('knife', KARAMBIT);
+    }, 1000);
     function goster() {
-      if (!sira.length || !kutu.hidden || K.mod !== 'menu' || kol.ortulu || KH.mac.hal !== 'bos') return;
+      if (!sira.length || !kutu.hidden || K.mod !== 'menu' || kol.ortulu || KH.mac.hal !== 'bos' || window.KH_ETK?.sinema) return;
       const h = sira.shift();
       kutu.style.setProperty('--r', h.tur === 'skin' ? K.nadir[bilgi(h.no).n].renk : K.kasalar[h.no].renk[0]);
       const kapat = () => (kutu.hidden = true);
@@ -229,17 +244,50 @@ import { saatKur } from './etkinlik/saat.js';
         g.alan.add(kim);
         durum(g.herkes ? `${g.ad}: ${g.alan.size} kişi aldı` : `${g.kime}, ${g.ad} hediyesini aldı`);
       },
-      (h) => E.uygula(h),
-    ).then((k) => (kanal = k));
+      (h, p) => {
+        cevap = true;
+        bil(h, p);
+      },
+      (z) => z < E.ham.z && yay(),
+    ).then((k) => {
+      kanal = k;
+      // içeridekilere sor: etkinlik var mı
+      for (const ms of [250, 5000, 18000]) setTimeout(() => cevap || kanal?.yolla({ z: E.ham.z }, 's').catch(() => {}), ms);
+    });
     const giden = new Map();
 
     /* ---------- etkinlikler ---------- */
-    const etkinlikSor = () => Y.etkinlikOku().then((h) => h && E.uygula(h)).catch(() => {});
+    /* Durum üç yoldan gelir: yöneticinin canlı mesajı, kalıcı kayıt ve öbür oyuncular. Yönetici çıkmış, kayıt röleleri kapalı
+       olsa bile sonradan giren sorar, bilen biri imzalı paketi yeniden yollar. İmza yüzünden kimse değiştiremez. */
+    let paket = null; // bilinen son durumun imzalı hali
+    let duydum = 0; // o durum en son ne zaman dolaştı
+    let yayZ = 0;
+    let cevap = false; // canlı kanaldan durum duyuldu
+    const bil = (h, p) => {
+      E.uygula(h);
+      if (h.z === E.ham.z) {
+        duydum = performance.now();
+        if (paket?.s !== p.s) yaz(PAKET, (paket = p));
+      } else if (h.z < E.ham.z) yay(); // eski durum dolaşıyor, yenisini söyle
+    };
+    const yay = () => {
+      if (yayZ || !paket || E.simdi() - E.ham.z > 10 * 864e5) return;
+      const b = performance.now();
+      yayZ = setTimeout(() => {
+        yayZ = 0;
+        if (duydum < b) kanal?.yolla(paket, 'e').catch(() => {}); // başkası söylediyse susar
+      }, 200 + Math.random() * 1600);
+    };
+    const etkinlikSor = () => Y.etkinlikOku().then((x) => x && bil(...x)).catch(() => {});
     E.ayarla().then(() => E.bak());
+    {
+      const p = oku(PAKET, null);
+      if (p) Y.etkinlik(p).then((h) => h && bil(h, p));
+    }
     setTimeout(etkinlikSor, 2500);
     setInterval(() => document.hidden || etkinlikSor(), 240000);
     E.dinle.add(() => {
-      if (!E.acik || depo.y) return;
+      if ((!E.acik && !E.yakin) || depo.y) return;
       depo.y = 1; // yılbaşı kasası artık kasalar sayfasında
       yaz(DEPO, depo);
       kol.tazele();
@@ -249,7 +297,7 @@ import { saatKur } from './etkinlik/saat.js';
     async function etkinlikKoy(y) {
       const { y: a, n: b } = E.ham;
       const p = await Y.imzala({ tur: 'etk', y: a, n: b, ...y });
-      E.uygula(await Y.etkinlik(p));
+      bil(await Y.etkinlik(p), p);
       sonPaket = p;
       kanal?.yolla(p, 'e').catch(() => {});
       for (const ms of [1500, 4000, 9000]) setTimeout(() => sonPaket === p && kanal?.yolla(p, 'e').catch(() => {}), ms);
@@ -269,10 +317,10 @@ import { saatKur } from './etkinlik/saat.js';
         k: 'y',
         tur: 'yil',
         ad: 'YILBAŞI',
-        ac: 'Kar yağmaya başlar, beş dakikada her yer bembeyaz olur. Sonra gökten dev yılbaşı ağacı haritanın tam ortasına düşer. Kar ve ağaç sen durdurana kadar kalır.',
+        ac: 'Kar yağmaya başlar, beş dakikada her yer bembeyaz olur. Sonra gökten dev yılbaşı ağacı haritanın tam ortasına düşer. Kar ve ağaç sen durdurana kadar kalır, unutursan bir hafta sonra kendiliğinden kalkar.',
         sure: (d) => d.yil,
         hal: (s) => (s < E.BIRIKME ? `Kar birikiyor, ağaca ${dk(E.BIRIKME - s)} kaldı` : s < E.BIRIKME + E.AGAC ? 'Ağaç düşüyor!' : 'Kar ve ağaç haritada'),
-        engel: (d) => (d.noel >= 0 ? 'NOEL sürüyor, bitince başlatabilirsin.' : ''),
+        engel: (d) => (d.noel >= 0 || E.ham.n > E.simdi() ? 'NOEL sürüyor, bitince başlatabilirsin.' : ''),
       },
       {
         k: 'n',
@@ -297,7 +345,7 @@ import { saatKur } from './etkinlik/saat.js';
         setTimeout(() => {
           delete b.dataset.e;
           b.textContent = ad;
-        }, 5000);
+        }, 8000);
       });
       return b;
     };
@@ -312,9 +360,10 @@ import { saatKur } from './etkinlik/saat.js';
           if (!kanal || !KH.mac.B.r?.connected()) return (hal.textContent = 'Bağlantı yok, biraz sonra yeniden dene.');
           if (E.deneme) E.deneBitir();
           basla.disabled = true;
-          const is = etkinlikKoy({ [x.k]: Math.round(E.simdi()) });
+          const once = x.k === 'n' ? E.ONCE : 0;
+          const is = etkinlikKoy({ [x.k]: Math.round(E.simdi()) + once * 1000 });
           if (oyunda()) K.devam();
-          KH.ui.uyar(`${x.ad} herkeste başladı`);
+          KH.ui.uyar(once ? `${x.ad} ${once} saniye sonra herkeste başlıyor` : `${x.ad} herkeste başladı`);
           if (!(await is)) KH.ui.uyar('Etkinlik şu an çevrimiçi olanlarda başladı. Sonradan girenler için kayıt yapılamadı.');
           basla.disabled = false;
         });
@@ -340,13 +389,14 @@ import { saatKur } from './etkinlik/saat.js';
       const d = E.durum();
       for (const { x, c, hal, basla, dur, dene } of etkE) {
         const s = d.dene ? -1 : x.sure(d);
+        const az = !d.dene && E.ham[x.k] > E.simdi(); // birkaç saniye sonra başlayacak
         const engel = d.dene ? '' : x.engel(d);
-        c.classList.toggle('sur', s >= 0);
-        hal.textContent = d.dene ? 'Deneme sürüyor, yalnızca sen görüyorsun' : s >= 0 ? x.hal(s) : engel || 'Kapalı';
-        basla.hidden = s >= 0;
+        c.classList.toggle('sur', az || s >= 0);
+        hal.textContent = d.dene ? 'Deneme sürüyor, yalnızca sen görüyorsun' : az ? 'Başlıyor!' : s >= 0 ? x.hal(s) : engel || 'Kapalı';
+        basla.hidden = az || s >= 0;
         basla.disabled = !!engel;
-        dur.hidden = s < 0;
-        dene.hidden = E.acik || oyunda();
+        dur.hidden = !az && s < 0;
+        dene.hidden = E.acik || E.yakin || oyunda();
       }
     }
 

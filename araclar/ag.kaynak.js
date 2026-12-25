@@ -424,6 +424,7 @@ class YayinOda {
     this.ben = rast(12);
     this.d = null;
     this.uye = new Map();
+    this.giden = new Map(); // ayrılanlar: geciken ya da rölenin yinelediği eski bir mesaj onları listeye geri getirmesin
     this.kisiD = new Set();
     this.q = 0;
     this.sonG = -1e9;
@@ -474,10 +475,16 @@ class YayinOda {
     if (v.p === this.ben) return;
     let u = this.uye.get(v.p);
     if (v.b) {
+      this.giden.set(v.p, { q: u?.q || 0, t: simdi() });
+      if (this.giden.size > 200) this.giden.delete(this.giden.keys().next().value);
       if (this.uye.delete(v.p)) this.degisti();
       return;
     }
     if (!Number.isInteger(v.q) || (u && v.q <= u.q)) return;
+    // gerçekten dönen (telefonda sayfaya geri gelen) önce selam verir
+    const g = this.giden.get(v.p);
+    if (g && (v.q <= g.q || (!v.h && simdi() - g.t < 10000))) return;
+    this.giden.delete(v.p);
     if (!u) {
       if (this.uye.size >= this.sinir) return;
       this.uye.set(v.p, (u = {}));
@@ -991,13 +998,14 @@ const yonetim = {
     const an = (x) => Number.isInteger(x) && x >= 0 && x < 1e14;
     return h?.v === 1 && h.tur === 'etk' && an(h.y) && an(h.n) && an(h.z) ? { y: h.y, n: h.n, z: h.z } : null;
   },
-  /* Kalıcı kayıttaki en yeni durum: sonradan girenler etkinliği buradan öğrenir */
+  /* Kalıcı kayıttaki en yeni durum ve imzalı paketi: [durum, paket] ya da null */
   async etkinlikOku() {
     let son = null;
     for (const c of await defter.ozelOku(ETKINLIK, Object.values(YONETICI)))
       try {
-        const h = await this.etkinlik(JSON.parse(c));
-        if (h && !(son?.z >= h.z)) son = h;
+        const { y, g, s } = JSON.parse(c);
+        const h = await this.etkinlik({ y, g, s });
+        if (h && !(son?.[0].z >= h.z)) son = [h, { y, g, s }];
       } catch {}
     return son;
   },
@@ -1015,13 +1023,15 @@ const yonetim = {
       return null;
     }
   },
-  /* Çevrimiçi oyunculara kanal: hediye gelince f(hediye), karşı taraf alınca alindi(id, kimlik), etkinlik değişince etk(durum) */
-  async kanal(f, alindi, etk) {
+  /* Çevrimiçi oyunculara kanal: hediye gelince f(hediye), karşı taraf alınca alindi(id, kimlik), etkinlik durumu gelince
+     etk(durum, paket), yeni giren biri etkinliği sorunca sor(bildiği an) */
+  async kanal(f, alindi, etk, sor) {
     const l = await lobiAc();
     if (!l) return null;
     const hat = new Hat(l.kanal, 'yonetim', async (v) => {
       if (v.t === 'a') return typeof v.id === 'string' && alindi(v.id, v.p);
-      if (v.t === 'e') return this.etkinlik(v).then((h) => h && etk?.(h));
+      if (v.t === 'e') return this.etkinlik(v).then((h) => h && etk?.(h, { y: v.y, g: v.g, s: v.s }));
+      if (v.t === 's') return v.p !== l.ben && sor?.(+v.z || 0);
       const h = v.t === 'h' && (await this.dogrula(v));
       if (!h || (h.kime !== l.ben && h.kime !== '*') || Math.abs(Date.now() - h.z) > 1800000) return;
       if (v.p !== l.ben && f(h)) hat.yolla({ t: 'a', p: l.ben, id: h.id }).catch(() => {});

@@ -20,44 +20,45 @@ const yaricap = (y) => {
 
 /* Çam dalı: kahverengi çubuk, iki yanında iğneler */
 function dalDokusu(T) {
-  const W = 512;
-  const H = 256;
+  const W = 1024;
+  const H = 512;
   const c = document.createElement('canvas');
   c.width = W;
   c.height = H;
   const x = c.getContext('2d');
   const r = rastgele(7);
   x.lineCap = 'round';
-  const cubuk = (x0, y0, a, l, b, acik) => {
+  /* Bir çubuk ve iki yanındaki iğneler: önce koyu alt kat, sonra açık üst kat */
+  const cubuk = (x0, y0, a, l, b, sik) => {
     for (const kat of [0, 1])
-      for (let s = 6; s < l; s += 2.1) {
+      for (let s = 8; s < l; s += sik) {
         const t = s / l;
         const px = x0 + cos(a) * s;
         const py = y0 + sin(a) * s;
         for (const yan of [-1, 1]) {
-          const ac = a + yan * (0.95 - 0.35 * t + (r() - 0.5) * 0.5);
-          const u = b * (1 - 0.35 * t) * (0.75 + 0.5 * r());
-          const g = kat ? 0.55 + 0.45 * r() + acik * t * 0.5 : 0.2 + 0.25 * r();
-          x.strokeStyle = `rgb(${(22 + 54 * g) | 0},${(58 + 92 * g) | 0},${(34 + 44 * g) | 0})`;
-          x.lineWidth = kat ? 2 : 3;
+          const ac = a + yan * (0.8 - 0.42 * t + (r() - 0.5) * 0.42);
+          const u = b * (1 - 0.45 * t) * (0.75 + 0.45 * r());
+          const g = kat ? 0.5 + 0.5 * r() + 0.35 * t : 0.12 + 0.25 * r();
+          x.strokeStyle = `rgb(${(18 + 58 * g) | 0},${(52 + 92 * g) | 0},${(32 + 42 * g) | 0})`;
+          x.lineWidth = kat ? 2.6 : 3.4;
           x.beginPath();
           x.moveTo(px, py);
-          x.lineTo(px + cos(ac) * u, py + sin(ac) * u);
+          x.quadraticCurveTo(px + cos(ac) * u * 0.55, py + sin(ac) * u * 0.55, px + cos(ac - yan * 0.12) * u, py + sin(ac - yan * 0.12) * u);
           x.stroke();
         }
       }
-    x.strokeStyle = '#4a3220';
-    x.lineWidth = 4;
+    x.strokeStyle = '#4b3422';
+    x.lineWidth = 5;
     x.beginPath();
     x.moveTo(x0, y0);
-    x.lineTo(x0 + cos(a) * l * 0.94, y0 + sin(a) * l * 0.94);
+    x.lineTo(x0 + cos(a) * l * 0.93, y0 + sin(a) * l * 0.93);
     x.stroke();
   };
-  for (let i = 0; i < 11; i++) {
-    const l = 36 + 118 * (1 - i / 12) * (i < 2 ? 0.7 : 1);
-    for (const yan of [-1, 1]) cubuk(10 + i * 41 + (yan > 0 ? 18 : 0), H / 2, yan * (0.72 + r() * 0.14), l, 19, 0.7);
+  for (let i = 0; i < 9; i++) {
+    const l = (92 + 235 * (1 - i / 10)) * (i < 1 ? 0.62 : 1);
+    for (const yan of [-1, 1]) cubuk(24 + i * 100 + (yan > 0 ? 46 : 0), H / 2, yan * (0.62 + r() * 0.16), l * (0.86 + 0.2 * r()), 30, 5.2);
   }
-  cubuk(2, H / 2, 0, 486, 23, 1);
+  cubuk(4, H / 2, 0, 1000, 34, 4.4);
   // saydam yerlerin rengi de yeşil olsun: uzaktan bakınca kenarlar kararmaz
   const im = x.getImageData(0, 0, W, H);
   const d = new Uint8Array(im.data.length);
@@ -66,7 +67,7 @@ function dalDokusu(T) {
     d[i] = a > 20 ? im.data[i] : 46;
     d[i + 1] = a > 20 ? im.data[i + 1] : 96;
     d[i + 2] = a > 20 ? im.data[i + 2] : 56;
-    d[i + 3] = Math.min(255, a * 1.35);
+    d[i + 3] = Math.min(255, a * 1.2);
   }
   const t = new T.DataTexture(d, W, H, T.RGBAFormat);
   Object.assign(t, { colorSpace: T.SRGBColorSpace, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, generateMipmaps: true, anisotropy: 6, needsUpdate: true });
@@ -237,21 +238,21 @@ export function agacYap(KH, dusuk) {
   /* ---- dallar ---- */
   const doku = dalDokusu(T);
   const dalMat = KH.fe(
-    new T.MeshStandardMaterial({ map: doku, roughness: 0.72, alphaTest: 0.36, side: T.DoubleSide, alphaToCoverage: KH.g.p.ms > 0 }),
-    { leaf: 1, wind: 1, tint: 1, kar: 1 },
+    new T.MeshStandardMaterial({ map: doku, roughness: 0.72, alphaTest: 0.42, side: T.DoubleSide, alphaToCoverage: KH.g.p.ms > 0 }),
+    { leaf: 1, wind: 1, tint: 1 },
   );
   dalMat.userData.k = 'cam-agaci';
   dalMat.userData.u = { uYan };
-  dalMat.userData.pars = 'uniform float uYan;';
-  // ışıkların dallara vuran yansıması
-  dalMat.userData.albedo = `{ float g=texture2D(tNoise,vec2(atan(vWP.x-${YER[0].toFixed(1)},vWP.z-${YER[1].toFixed(1)})*.42,vWP.y*.19)).b; float y=(vWP.y-2.)/14.; float o=smoothstep(y-.03,y+.05,uYan*1.06); totalEmissiveRadiance+=diffuseColor.rgb*o*(vec3(1.7,1.15,.55)*smoothstep(.42,.80,g)*1.5+vec3(.05,.045,.03)); }`;
+  dalMat.userData.pars = 'uniform float uYan; uniform vec4 uKar;';
+  // dal uçlarında kar; ışıkların dallara vuran yansıması
+  dalMat.userData.albedo = `{ float s=smoothstep(.50,.96,khUv.x)*smoothstep(.44,.62,texture2D(tNoise,vWP.xz*.83+vWP.y*.57).r)*uKar.x; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.91,.97),s*.92); float g=texture2D(tNoise,vec2(atan(vWP.x-${YER[0].toFixed(1)},vWP.z-${YER[1].toFixed(1)})*.42,vWP.y*.19)).b; float y=(vWP.y-2.)/14.; float o=smoothstep(y-.03,y+.05,uYan*1.06); totalEmissiveRadiance+=diffuseColor.rgb*o*(vec3(1.7,1.15,.55)*smoothstep(.42,.80,g)*1.5+vec3(.05,.045,.03)); }`;
   const yer = [];
   let y = ALT;
   while (y < UST) {
     const t = (y - ALT) / (UST - ALT);
     const R = yaricap(y);
-    const l = ara(1.75, 0.75, t) * (0.9 + 0.2 * r());
-    const n = Math.max(5, Math.round((T2 * R) / (dusuk ? 0.62 : 0.46)));
+    const l = ara(1.6, 0.72, t) * (0.9 + 0.2 * r());
+    const n = Math.max(5, Math.round((T2 * R) / (dusuk ? 0.56 : 0.4)));
     const f = r() * T2;
     for (let i = 0; i < n; i++) {
       const a = f + (i / n) * T2 + (r() - 0.5) * 0.18;
@@ -259,7 +260,7 @@ export function agacYap(KH, dusuk) {
       const ice = Math.max(0.05, R - L * 0.86);
       yer.push([a, ice, y + (r() - 0.5) * 0.2, L, ara(-0.12, 0.75, t * t) + (r() - 0.5) * 0.28, 0.72 + 0.28 * r()]);
     }
-    y += (dusuk ? 0.42 : 0.33) * ara(1, 0.72, t);
+    y += (dusuk ? 0.4 : 0.29) * ara(1, 0.72, t);
   }
   // tepe filizi
   for (let i = 0; i < 7; i++) yer.push([(i / 7) * T2, 0.02, UST - 0.15 + r() * 0.2, 0.62, 1.05, 0.95]);
@@ -405,7 +406,7 @@ export function agacYap(KH, dusuk) {
   yilMat.userData.k = 'yildiz';
   yilMat.userData.u = { uYil };
   yilMat.userData.pars = 'uniform float uYil;';
-  yilMat.userData.albedo = 'totalEmissiveRadiance+=vec3(7.5,4.6,1.15)*uYil;';
+  yilMat.userData.albedo = 'totalEmissiveRadiance+=vec3(3.6,2.0,.42)*uYil;';
   const yildiz = new T.Mesh(yildizGeo(T, 1.02, 0.44, 0.3), yilMat);
   yildiz.position.y = TEPE;
   yildiz.userData.cast = false;
@@ -413,6 +414,27 @@ export function agacYap(KH, dusuk) {
   const hale = haleYap(KH, 7.5, [3.4, 2.1, 0.7]);
   hale.position.y = TEPE;
   ic.add(hale);
+  /* düşerken ardında kalan ışık izi */
+  const iz = new T.Mesh(
+    new T.PlaneGeometry(1, 1).translate(0, 0.5, 0),
+    new T.ShaderMaterial({
+      uniforms: { uG: { value: 0 }, uT: { value: 0 } },
+      transparent: true,
+      depthWrite: false,
+      side: T.DoubleSide,
+      blending: T.CustomBlending,
+      blendSrc: T.OneFactor,
+      blendDst: T.OneFactor,
+      // dikey eksende kalır, yalnızca kameraya döner
+      vertexShader: `varying vec2 q; void main(){ q=vec2(position.x*2.,position.y); vec4 a=modelMatrix*vec4(0.,position.y,0.,1.); vec3 v=normalize(cross(vec3(0.,1.,0.),cameraPosition-a.xyz)); a.xyz+=v*position.x*(2.2+5.5*position.y); gl_Position=projectionMatrix*viewMatrix*a; }`,
+      fragmentShader: `varying vec2 q; uniform float uG,uT; float h(vec2 p){ return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5); } void main(){ float a=(1.-q.y)*(1.-q.y)*smoothstep(0.,.02,q.y); float k=exp(-q.x*q.x*9.)*.5+exp(-q.x*q.x*160.)*1.6*(1.-q.y); vec2 g=vec2(q.x*9.,q.y*150.+uT*30.); vec2 n=floor(g); float s=step(.93,h(n))*smoothstep(.5,.1,length(fract(g)-.5))*exp(-q.x*q.x*3.); gl_FragColor=vec4((vec3(2.6,1.55,.5)*k+vec3(6.,4.4,2.2)*s)*a*uG,1.); }`,
+    }),
+  );
+  iz.position.y = TEPE + 0.2;
+  iz.scale.y = 62;
+  iz.renderOrder = 4;
+  iz.userData.cast = false;
+  ic.add(iz);
 
   /* ---- dipteki hediyeler: çeşmenin havuzunda ---- */
   const kutuM = KH.fe(new T.MeshStandardMaterial({ map: kagitDokusu(T), roughness: 0.42 }), { kar: 1 });
@@ -470,6 +492,11 @@ export function agacYap(KH, dusuk) {
       amp.u.uDal.value = dalga;
       uYil.value = yil;
       hale.guncelle(yil * (0.86 + 0.14 * sin(t * 2.1)), t);
+      // çok uzaktayken de yıldız gibi görünsün
+      hale.material.uniforms.uB.value = 7.5 * (1 + Math.max(0, KH.g.cam.position.distanceTo(grup.position) - 45) / 26);
+      iz.visible = h > 0.3;
+      iz.material.uniforms.uG.value = Math.min(1, h / 25);
+      iz.material.uniforms.uT.value = t;
       yildiz.rotation.y = t * 0.5;
       yerIsik.material.uniforms.uT.value = t;
       yerIsik.visible = h < 0.5;
@@ -487,8 +514,8 @@ export function agacYap(KH, dusuk) {
   };
 }
 
-/* Yıldızın ve hediyelerin çevresindeki parıltı: hep kameraya bakar */
-export function haleYap(KH, boy, renk) {
+/* Yıldızın ve hediyelerin çevresindeki parıltı: hep kameraya bakar. one: kameraya doğru kayma, eksi olursa nesnenin arkasında kalır */
+export function haleYap(KH, boy, renk, one = 0.6) {
   const T = KH.THREE;
   const m = new T.Mesh(
     new T.PlaneGeometry(1, 1),
@@ -499,7 +526,7 @@ export function haleYap(KH, boy, renk) {
       blending: T.CustomBlending,
       blendSrc: T.OneFactor,
       blendDst: T.OneFactor,
-      vertexShader: 'uniform float uB; varying vec2 q; void main(){ q=position.xy*2.; vec4 p=modelViewMatrix*vec4(0.,0.,0.,1.); p.xy+=position.xy*uB; p.z+=.6; gl_Position=projectionMatrix*p; }',
+      vertexShader: `uniform float uB; varying vec2 q; void main(){ q=position.xy*2.; vec4 p=modelViewMatrix*vec4(0.,0.,0.,1.); p.xy+=position.xy*uB; p.z+=${one.toFixed(2)}; gl_Position=projectionMatrix*p; }`,
       fragmentShader:
         'uniform vec3 uR; uniform float uG,uA; varying vec2 q; void main(){ float r=length(q); if(r>1.)discard; float a=atan(q.y,q.x); float k=exp(-r*r*26.)*1.1+exp(-r*5.5)*.32; k+=(pow(abs(cos(a*2.+uA)),60.)*.55+pow(abs(cos(a*3.-uA*.7)),90.)*.22)*exp(-r*5.); gl_FragColor=vec4(uR*k*uG*smoothstep(1.,.55,r),1.); }',
     }),

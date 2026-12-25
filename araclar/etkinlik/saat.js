@@ -7,9 +7,10 @@ export const BIRIKME = 300; // YILBAŞI: karın birikmesi, sonra ağaç
 export const AGAC = 17; // ağacın sinematiği
 export const GIRIS = 16; // NOEL: Noel Baba'nın gelişi
 export const HEDIYE = 150; // hediye yağmuru
-export const SON = 15; // karambit sinematiği
+export const SON = 16; // karambit sinematiği
 export const NOEL = GIRIS + HEDIYE + SON;
-const OMUR = 24 * 3600; // YILBAŞI kendiliğinden bir gün sonra biter
+const OMUR = 7 * 24 * 3600; // YILBAŞI durdurulmazsa bir hafta sonra biter
+const ONCE = 5; // NOEL düğmeden bu kadar saniye sonra başlar: herkesin haberi olsun, görüntü insin, sinematik aynı anda açılsın
 const DENE_BIRIK = 20; // denemede kar bu kadar saniyede birikir
 const DENE_HEDIYE = 40;
 
@@ -34,10 +35,10 @@ export function saatKur() {
   let yukleniyor = null;
   const dinle = new Set();
   const simdi = () => Date.now() + fark;
-  /* b anından beri geçen saniye; başlamamışsa ya da son saniyeyi geçmişse -1 */
+  /* b anından beri geçen saniye; henüz başlamamışsa ya da son saniyeyi geçmişse -1 */
   const sure = (b, son) => {
     const t = (simdi() - b) / 1000;
-    return !b || t > son || t < -30 ? -1 : Math.max(0, t);
+    return !b || t < 0 || t > son ? -1 : t;
   };
 
   const S = {
@@ -47,6 +48,7 @@ export function saatKur() {
     HEDIYE,
     SON,
     NOEL,
+    ONCE,
     get yeniYil() {
       const t = new Date(simdi());
       return t.getFullYear() + (t.getMonth() >= 6 ? 1 : 0);
@@ -67,6 +69,11 @@ export function saatKur() {
     get acik() {
       const x = S.durum();
       return x.yil >= 0 || x.noel >= 0;
+    },
+    /* Birazdan başlayacak bir etkinlik var */
+    get yakin() {
+      const t = simdi();
+      return d.y > t || d.n > t;
     },
     get ham() {
       return { ...d };
@@ -95,7 +102,7 @@ export function saatKur() {
     },
     /* Etkinlik varsa görüntüsünü indir */
     bak() {
-      if (yukleniyor || (!dene && !S.acik)) return yukleniyor;
+      if (yukleniyor || (!dene && !S.acik && !S.yakin)) return yukleniyor;
       return (yukleniyor = new Promise((coz) => {
         const s = document.createElement('script');
         s.src = window.KH_ETK_ADRES || 'etkinlik.js';

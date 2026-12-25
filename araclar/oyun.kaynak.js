@@ -27616,7 +27616,9 @@ void main() {
             function wt() {
               if (
                 (Q.forEach(function (Dt) {
-                  G.get(Dt).currentProgram.isReady() && Q.delete(Dt);
+                  // bu arada sahneden kaldırılmış malzemenin programı yoktur
+                  let P = G.get(Dt).currentProgram;
+                  (!P || P.isReady()) && Q.delete(Dt);
                 }),
                 Q.size === 0)
               ) {
@@ -28385,6 +28387,10 @@ void main() {
       uHava: { value: 0 },
       uHvT: { value: V(0.36, 0.44, 0.56) },
       uHvU: { value: V(0.78, 0.8, 0.86) },
+      // akşam olunca yanan pencereler: 0..1
+      uPen: { value: 0 },
+      // akşam doğan büyük ay: 0..1
+      uAy: { value: 0 },
     },
     Px = `
 uniform vec3 uSunDir,uSunCol,uSX,uSY,uSC,uSS,uDC,uDS,uVC,uVS,uFogC,uFogS; uniform float uTime,uDOn,uFogD,uRL,uTaps,uPOM; uniform vec3 uFlP[2]; uniform vec3 uFlC[2];
@@ -28640,7 +28646,7 @@ ${r.userData.albedo || ""}
 #ifdef KH_KAR
 if(uKar.x>.001){
  #ifdef KH_LEAF
- float ky=.62+.38*fract(sin(dot(floor(vWP*5.),vec3(12.9,78.2,37.7)))*43758.5); float ka=1.;
+ float ky=smoothstep(.52,.64,texture2D(tNoise,vWP.xz*.47+vWP.y*.31).g*.6+texture2D(tNoise,vWP.xz*1.7-vWP.y*.9).r*.4); float ka=1.;
  #else
  vec3 kn=normalize((vec4(vNormal,0.)*viewMatrix).xyz);
  #ifdef DOUBLE_SIDED
@@ -29679,10 +29685,16 @@ varying vec4 v; void main(){ float u=v.x,y=v.y,h=v.w; vec3 r=mix(vec3(1.,.52,.18
           case "ahsap":
             it = Tt();
             break;
+          case "duz":
+            // uzaktaki evlerin koyu pencereleri akşam yanar
+            (it = Tt({ maskTint: 1 })),
+              (it.userData.k = "duz"),
+              (it.userData.pars = "uniform float uPen;"),
+              (it.userData.albedo = `if(uPen>0.&&dot(vWP.xz,vWP.xz)>6400.){ vec3 ph=floor(vWP*vec3(.42,.36,.42)); float pr=fract(sin(dot(ph,vec3(12.9,78.2,37.7)))*43758.5); totalEmissiveRadiance+=vec3(1.5,.74,.24)*step(dot(diffuseColor.rgb,vec3(1.)),.42)*step(1.-pr,uPen*.62)*(.5+fract(pr*17.)); }`);
+            break;
           case "boya":
           case "metal":
           case "panjur":
-          case "duz":
             it = Tt({ maskTint: 1 });
             break;
           case "palmiye":
@@ -29735,7 +29747,10 @@ varying vec4 v; void main(){ float u=v.x,y=v.y,h=v.w; vec3 r=mix(vec3(1.,.52,.18
           case "cam":
             (it = fe(new et({ map: b.cam, roughness: 0.07, metalness: 0 }), { ...pt, tint: 1, env: 1.5 })),
               (it.userData.surf = `material.specularColor=vec3(.085);
-`);
+`),
+              (it.userData.k = "pencere"),
+              (it.userData.pars = "uniform float uPen;"),
+              (it.userData.albedo = `if(uPen>0.){ vec3 ph=floor(vec3(vWP.x*.36+.5,vWP.y*.30,vWP.z*.36+.5)); float pr=fract(sin(dot(ph,vec3(12.9,78.2,37.7)))*43758.5); totalEmissiveRadiance+=diffuseColor.rgb*mix(vec3(2.6,1.35,.46),vec3(2.2,1.6,.9),fract(pr*7.))*smoothstep(.42,.46,pr)*step(1.-pr,uPen*1.4)*(.7+.6*fract(pr*13.)); }`);
             break;
           case "araba":
             it = fe(
@@ -29808,7 +29823,7 @@ varying vec4 v; void main(){ float u=v.x,y=v.y,h=v.w; vec3 r=mix(vec3(1.,.52,.18
     (R.wrapS = k.RepeatWrapping), (R.wrapT = k.ClampToEdgeWrapping), (u.sky = R);
     let U = 1088 / 2048;
     Pt.tSky = { value: R };
-    let B = `uniform sampler2D tSky; uniform float uHava; uniform vec3 uHvT,uHvU; vec3 khSky(vec3 d,float lod){ float el=asin(clamp(d.y,-1.,1.))/3.14159265; vec2 u=vec2(atan(d.x,-d.z)/6.2831853+.5,1.-(.5-el)/${U.toFixed(5)}); u.y=max(u.y,.012); vec3 c=textureLod(tSky,u,lod).rgb; c=min(c*c,vec3(.985)); c=c/(1.-c); if(uHava>0.){ float y=max(d.y,0.); vec3 o=mix(uHvU,uHvT,pow(y,.55)); c=mix(c,o*(.90+.10*dot(c,vec3(.3,.5,.2))/(.4+dot(c,vec3(.3,.5,.2)))),uHava); } return c; }`;
+    let B = `uniform sampler2D tSky; uniform float uHava; uniform vec3 uHvT,uHvU; vec3 khSky(vec3 d,float lod){ float el=asin(clamp(d.y,-1.,1.))/3.14159265; vec2 u=vec2(atan(d.x,-d.z)/6.2831853+.5,1.-(.5-el)/${U.toFixed(5)}); u.y=max(u.y,.012); vec3 c=textureLod(tSky,u,max(lod,uHava*3.4)).rgb; c=min(c*c,vec3(.985)); c=c/(1.-c); if(uHava>0.){ c=min(c,vec3(mix(40.,1.,min(1.,uHava*1.1)))); float y=max(d.y,0.); vec3 o=mix(uHvU,uHvT,pow(y,.55)); c=mix(c,o*(.90+.10*dot(c,vec3(.3,.5,.2))/(.4+dot(c,vec3(.3,.5,.2)))),uHava); } return c; }`;
     u.SKYF = B;
     let F = new k.ShaderMaterial({
         side: k.BackSide,
@@ -29818,6 +29833,7 @@ varying vec4 v; void main(){ float u=v.x,y=v.y,h=v.w; vec3 r=mix(vec3(1.,.52,.18
           uHava: Pt.uHava,
           uHvT: Pt.uHvT,
           uHvU: Pt.uHvU,
+          uAy: Pt.uAy,
           uSunDir: Pt.uSunDir,
           uSunCol: Pt.uSunCol,
           uSD: { value: 1 },
@@ -29827,7 +29843,10 @@ varying vec4 v; void main(){ float u=v.x,y=v.y,h=v.w; vec3 r=mix(vec3(1.,.52,.18
         },
         vertexShader:
           "varying vec3 d; void main(){ d=position; vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=p.xyww; }",
-        fragmentShader: `varying vec3 d; uniform vec3 uSunDir,uSunCol,uD1,uD2; uniform float uSD; uniform sampler2D tNoise; ${B} void main(){ vec3 r=normalize(d); vec3 c=khSky(r,0.); float m=dot(r,uSunDir); c+=uSD*(smoothstep(.99990,.999955,m)*uD1*${i.ek ? "(.62+.75*texture2D(tNoise,(r.xy-uSunDir.xy)*9.+.35).r)" : "1."}+pow(max(m,0.),900.)*uD2)*(1.-uHava*.93); gl_FragColor=vec4(min(c,vec3(60.)),1.); }`,
+        fragmentShader: `varying vec3 d; uniform vec3 uSunDir,uSunCol,uD1,uD2; uniform float uSD,uAy; uniform sampler2D tNoise; ${B} void main(){ vec3 r=normalize(d); vec3 c=khSky(r,0.); float m=dot(r,uSunDir); float hv=1.-uHava*.93;
+ vec3 dk=smoothstep(.99990,.999955,m)*uD1*${i.ek ? "(.62+.75*texture2D(tNoise,(r.xy-uSunDir.xy)*9.+.35).r)" : "1."}*hv*(1.-uAy);
+ if(uAy>0.&&m>.99){ vec2 q=(r.xy-uSunDir.xy)*7.5; float n=texture2D(tNoise,q*.9+.21).r*.6+texture2D(tNoise,q*2.3+.6).g*.4; float ke=smoothstep(.99862,.99995,m); vec3 ay=vec3(2.5,2.42,2.2)*(.45+.75*smoothstep(.34,.62,n))*(.72+.28*ke); float a=smoothstep(.99850,.99864,m)*uAy; c=mix(c,ay,a); }
+ c+=uSD*(dk+pow(max(m,0.),900.)*uD2*hv+uAy*(pow(max(m,0.),420.)*vec3(.34,.32,.33)+pow(max(m,0.),60.)*vec3(.050,.046,.056))); gl_FragColor=vec4(min(c,vec3(60.)),1.); }`,
       }),
       O = new k.Mesh(new k.SphereGeometry(10, 48, 24), F);
     (O.frustumCulled = !1), (O.renderOrder = -1), (O.userData.cast = !1), (u.dome = O);
@@ -33706,6 +33725,10 @@ vMapUv=vec2((uv.x+cell)/4.,uv.y);`,
           if (((this.far = a > 45), (this.fr = (this.fr || 0) + 1), this.far && this.fr % 2)) return;
           this.pose(this.far ? t * 2 : t), this.stepS && ((this.stepS = 0), e.air || i.botStep(this, a, Math.hypot(e.vx, e.vz)));
         }
+      }
+      /* Bu karede kimseyi görmesin, dövüşmesin */
+      uslu() {
+        (this.vis = !1), (this.see = 0), (this.alert = 0), (this.think = 0.5), this.state !== "dolas" && ((this.state = "dolas"), (this.path = []));
       }
       update(t, e) {
         if (!this.alive) {
@@ -39071,6 +39094,10 @@ void main(){ vec3 n=normalize(vN),a=abs(n); vec2 q; float ust=smoothstep(.62,.80
             return;
           }
         }
+        // hediye zamanı bekleyen raunt: bitince maçı kim yürütüyorsa o baştan başlatır (etkinlikte)
+        if (this.d?.p !== "h") this.etQ = -1;
+        else if (window.KH_ETK?.hediye) this.etQ = this.d.q;
+        else if (this.etQ !== this.d.q) this.etQ = -1;
         if (this.d) {
           if (this.d.p === "s" && !this.liderim && t > this.d.te + 900) {
             this.cik();
@@ -39405,7 +39432,7 @@ void main(){ vec3 n=normalize(vN),a=abs(n); vec2 q; float ust=smoothstep(.62,.80
           });
         }
       }
-      /* Etkinlik (etkinlik.kaynak.js): sinematikte sayaçlar durur; hediye zamanında raunt bekler, herkes ayağa kalkar */
+      /* Etkinlik (etkinlik.kaynak.js): sinematikte sayaçlar durur; hediye zamanında raunt bekler, herkes ayağa kalkar, bitince raunt baştan başlar */
       etkinlikte(t, e) {
         let i = this.d,
           n = this.etT ? t - this.etT : 0;
@@ -39413,9 +39440,10 @@ void main(){ vec3 n=normalize(vN),a=abs(n); vec2 q; float ust=smoothstep(.62,.80
         if (!"hoa".includes(i.p) || (i.p === "a" && Math.max(...i.sc) >= FA)) return !1;
         if (e.hediye) {
           i.p !== "h" && this.yeniRaunt(t, i.p === "o");
-          let s = t + e.kalan * 1e3 + 7e3;
+          let s = t + e.kalan * 1e3 + 1e4;
           return Math.abs(i.te - s) > 400 && ((i.te = s), (this.ot.kirli = !0)), !1;
         }
+        if (i.p === "h" && this.etQ === i.q) return (this.etQ = -1), this.yeniRaunt(t, !0), !1;
         if (!e.bekle) return !1;
         (this.etT = t), (i.te += n), i.bm.s === "k" && (i.bm.te += n), (this.etK = (this.etK || 0) + n) > 500 && ((this.etK = 0), (this.ot.kirli = !0));
         return !0;
@@ -39939,10 +39967,22 @@ void main(){ vec3 n=normalize(vN),a=abs(n); vec2 q; float ust=smoothstep(.62,.80
             this.oldu(h.kid, "", 0, 1, V(0, 0, 1)),
             h.u.fl & 8 && (h.oT = 0),
             h.update(t, n);
+        // etkinlik sinematiğinde botlar da yerinde durur, hediye zamanında kimseye dokunmadan dolaşır
         let a = this.liderim,
-          o = s.p === "h";
-        a && !o && this.taktik.adim(t);
+          o = s.p === "h",
+          et = a ? window.KH_ETK : null,
+          sn = !!et?.bekle,
+          hz = !sn && o && !!et?.hediye;
+        a && !o && !sn && this.taktik.adim(t);
         for (let h of this.botlar.values()) {
+          if ((sn || hz) && h.alive) {
+            sn
+              ? h.gorevS === void 0 && ((h.gorevS = h.gorev || null), (h.gorev = { n: -3, p: h.pos.clone(), bak: null, haz: 0.15 }))
+              : ((h.gorevS = void 0), (h.gorev = null));
+            h.uslu(), h.update(t, n);
+            continue;
+          }
+          h.gorevS !== void 0 && ((h.gorev = h.gorevS), (h.gorevS = void 0), (h.pg = 0), (h.vardi = 0), (h.path = []));
           if (
             a &&
             h.alive &&
@@ -39987,7 +40027,7 @@ void main(){ vec3 n=normalize(vN),a=abs(n); vec2 q; float ust=smoothstep(.62,.80
           i = this.P,
           n = this.d,
           s = n.bm,
-          a = e.on && e.keys.KeyE && !e.ui?.acik,
+          a = e.on && e.keys.KeyE && !e.ui?.acik && !window.KH_ETK?.bekle,
           o = 0;
         if (((this.ipucu = ""), i.alive && n.p === "o" && i.tk >= 0)) {
           let h = this.bolgede(i.pos);
@@ -41346,7 +41386,7 @@ void main(){ vec3 n=normalize(vN),a=abs(n); vec2 q; float ust=smoothstep(.62,.80
             !this.ilkAl &&
             ((this.ilkAl = 1),
             setTimeout(() => {
-              t.G.mac() && t.mac.d?.p === "h" && t.on && !this.pan && this.alAc();
+              t.G.mac() && t.mac.d?.p === "h" && t.on && !this.pan && !window.KH_ETK?.hediye && !window.KH_ETK?.bekle && this.alAc();
             }, 900)),
           (this.slK = "");
       }
@@ -41443,7 +41483,7 @@ void main(){ vec3 n=normalize(vN),a=abs(n); vec2 q; float ust=smoothstep(.62,.80
         if (!n || s("hud").hidden) return;
         let o = a.tk < 0 ? 0 : a.tk,
           x = window.KH_ETK?.hediye && n.p === "h" ? window.KH_ETK : null,
-          l = x ? x.kalan : (n.te - t) / 1e3,
+          l = x ? x.kalanHediye : (n.te - t) / 1e3,
           c = n.bm.s === "k" && n.p === "o",
           h = s("sure");
         h.classList.toggle("b", c || (n.p === "o" && l < 10));
@@ -42720,7 +42760,7 @@ void main(){ vec3 n=normalize(vN),a=abs(n); vec2 q; float ust=smoothstep(.62,.80
       (z.my = (z.my || 0) * Math.exp(-r * 30)),
       (ft.pathBudget = 1),
       ft.mac() && Ve.adim(r);
-    for (let B of ft.bots) B.update(r, ft);
+    for (let B of ft.bots) window.KH_ETK?.ateskes && B.alive && B.uslu(), B.update(r, ft);
     if (
       (Ci === "antr"
         ? (ft.next > 0 && ((ft.next -= r), ft.next <= 0 && z.alive && (zg(), (ft.fd = 1))),
