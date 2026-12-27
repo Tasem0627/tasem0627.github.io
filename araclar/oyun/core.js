@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+/** ışık ekleyen malzemeler: rengi toplar, saydamlık kanalına dokunmaz (o kanal güneş payını taşır; dokununca ışığın çevresinde halka ve çizgi kalıyordu) */
+export const ISIK={blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor};
 export const V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 /** telefon için sade gölgelendirici: main.js açılışta bir kez ayarlar */
 export const AY={mob:false};

@@ -1,4 +1,4 @@
-import {THREE,V3,U,kh,GLSL} from './core.js';
+import {THREE,V3,U,kh,GLSL,ISIK} from './core.js';
 const R=Math.random,rn=(a,b)=>a+(b-a)*R();
 export class FX{
  constructor(g,W,caseGeo){ this.g=g;this.W=W; const N=this.N=700; const q=new THREE.InstancedBufferGeometry(); q.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3)); q.setIndex([0,1,2,0,2,3]); this.a0=new THREE.InstancedBufferAttribute(new Float32Array(N*4),4);this.a1=new THREE.InstancedBufferAttribute(new Float32Array(N*4),4);this.a2=new THREE.InstancedBufferAttribute(new Float32Array(N*4),4); [this.a0,this.a1,this.a2].forEach(a=>a.setUsage(THREE.DynamicDrawUsage)); q.setAttribute('a0',this.a0);q.setAttribute('a1',this.a1);q.setAttribute('a2',this.a2); q.instanceCount=0;
@@ -12,7 +12,7 @@ export class FX{
   // kovanlar
   const S=this.S=48; this.cm=new THREE.InstancedMesh(caseGeo,kh(new THREE.MeshStandardMaterial({color:0xd8a24a,metalness:1,roughness:.24}),{}),S); this.cm.frustumCulled=false; this.cs=Array.from({length:S},()=>({on:0,p:V3(0,-50,0),v:V3(),q:new THREE.Quaternion(),w:V3(),b:0,k:1})); this.ci=0; g.scene.add(this.cm); this.tmp=new THREE.Matrix4();
   // izli mermi
-  this.tr=[]; const tm=new THREE.MeshBasicMaterial({color:new THREE.Color(9,5.6,2.6),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}); for(let i=0;i<14;i++){ const m=new THREE.Mesh(new THREE.CylinderGeometry(.008,.003,1,5,1,true).rotateX(Math.PI/2),tm); m.visible=false; m.frustumCulled=false; g.scene.add(m); this.tr.push({m,t:9}); }
+  this.tr=[]; const tm=new THREE.MeshBasicMaterial({color:new THREE.Color(9,5.6,2.6),transparent:true,...ISIK,depthWrite:false}); for(let i=0;i<14;i++){ const m=new THREE.Mesh(new THREE.CylinderGeometry(.008,.003,1,5,1,true).rotateX(Math.PI/2),tm); m.visible=false; m.frustumCulled=false; g.scene.add(m); this.tr.push({m,t:9}); }
   this.wind=0; this.flash=[0,0]; }
  p(o){ if(this.ps.length<this.N)this.ps.push({t:0,rot:R()*6.28,w:rn(-1,1),cell:R()<.5?0:1,asp:1,add:0,drag:2.2,g:0,...o}); }
  temizle(){ this.di=0; this.dm.count=0; this.ps.length=0; for(const c of this.cs){ c.on=0; c.p.set(0,-50,0); } if(this.is)this.is.visible=false; }

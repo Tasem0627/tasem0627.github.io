@@ -30,18 +30,19 @@ export class Gfx{
  initPost(){
   const V=(x=0,y=0)=>new THREE.Vector2(x,y);
   // tek geçişte: ufuk tabanlı ortam karartması (R), derinlik (G), temas gölgesi (B), gölgelenmiş havada güneş huzmesi (A)
+  /* yarım boy geçişin merkezi tam boy derinliğin dört pikselinin köşesine düşer: ekran kartı hangisini seçeceğini satır satır değiştirir, zeminde yatay çizgi çıkardı. Hep piksel merkezinden okunur */
   this.mAO=fsMat(`uniform highp sampler2D tD; uniform vec2 px; uniform mat4 iP,Pm,iV; uniform float R,uF; uniform vec3 sv;
 #if HZ>0
 uniform highp sampler2DShadow tShS,tShD; uniform vec3 uSX,uSY,uSC,uSS,uDC,uDS,uSunDir,kam; uniform float uDOn,uTime; uniform vec4 uHz; uniform sampler2D tNoise;
 float gun(vec3 p){ vec3 q=p-uSC,c=vec3(dot(q,uSX),dot(q,uSY),-dot(q,uSunDir))/uSS+.5; float s=1.; if(all(greaterThan(c,vec3(.002)))&&all(lessThan(c,vec3(.998))))s=textureLod(tShS,vec3(c.xy,c.z-.0003),0.); if(uDOn>.5&&s>0.){ q=p-uDC; c=vec3(dot(q,uSX),dot(q,uSY),-dot(q,uSunDir))/uDS+.5; if(all(greaterThan(c,vec3(.005)))&&all(lessThan(c,vec3(.995))))s=min(s,textureLod(tShD,c,0.)); } return s; }
 #endif
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
-vec3 P(vec2 u){ float d=textureLod(tD,u,0.).r; vec4 p=iP*vec4(vec3(u,d)*2.-1.,1.); return p.xyz/p.w; }
-void main(){ vec3 p=P(vUv); float z=-p.z,ao=1.,cs=0.,hz=0.,j1=ign(gl_FragCoord.xy),j2=ign(gl_FragCoord.yx+17.);
- if(z<140.){ vec3 px1=P(vUv+vec2(px.x,0.)),px0=P(vUv-vec2(px.x,0.)),py1=P(vUv+vec2(0.,px.y)),py0=P(vUv-vec2(0.,px.y)); vec3 dx=abs(px1.z-p.z)<abs(p.z-px0.z)?px1-p:p-px0, dy=abs(py1.z-p.z)<abs(p.z-py0.z)?py1-p:p-py0; vec3 n=normalize(cross(dx,dy)); if(dot(n,p)>0.)n=-n;
+vec3 P(vec2 u){ u=(floor(u/px)+.5)*px; float d=textureLod(tD,u,0.).r; vec4 p=iP*vec4(vec3(u,d)*2.-1.,1.); return p.xyz/p.w; }
+void main(){ vec2 u0=(floor(vUv/px-.5)+.5)*px; vec3 p=P(u0); float z=-p.z,ao=1.,cs=0.,hz=0.,j1=ign(gl_FragCoord.xy),j2=ign(gl_FragCoord.yx+17.);
+ if(z<140.){ vec3 px1=P(u0+vec2(px.x,0.)),px0=P(u0-vec2(px.x,0.)),py1=P(u0+vec2(0.,px.y)),py0=P(u0-vec2(0.,px.y)); vec3 dx=abs(px1.z-p.z)<abs(p.z-px0.z)?px1-p:p-px0, dy=abs(py1.z-p.z)<abs(p.z-py0.z)?py1-p:p-py0; vec3 n=normalize(cross(dx,dy)); if(dot(n,p)>0.)n=-n;
   vec3 V=normalize(-p); float rp=min(R*uF/max(z,.3),.17),vis=0.;
   for(int s=0;s<SL;s++){ float f=(float(s)+j1)*3.14159265/float(SL); vec2 o=vec2(cos(f),sin(f)); vec3 D=vec3(o,0.),oD=D-dot(D,V)*V,ax=normalize(cross(D,V)),pn=n-ax*dot(n,ax); float pl=length(pn),cn=clamp(dot(pn,V)/max(pl,1e-4),0.,1.),nA=sign(dot(oD,pn))*acos(cn); vec2 hc=vec2(-1.);
-   for(int q=0;q<2;q++){ float sd=q==0?-1.:1.,h=-1.; for(int k=0;k<JS;k++){ float t=(float(k)+j2)/float(JS); t=t*t*rp+px.y*1.6; vec3 w=P(vUv+sd*o*vec2(px.x/px.y,1.)*t)-p; float l2=dot(w,w),c=dot(w,V)/sqrt(max(l2,1e-8)),y=clamp(l2/(R*R),0.,1.); h=max(h,mix(c,-1.,y*y)); } if(q==0)hc.x=h; else hc.y=h; }
+   for(int q=0;q<2;q++){ float sd=q==0?-1.:1.,h=-1.; for(int k=0;k<JS;k++){ float t=(float(k)+j2)/float(JS); t=t*t*rp+px.y*1.6; vec3 w=P(u0+sd*o*vec2(px.x/px.y,1.)*t)-p; float l2=dot(w,w),c=dot(w,V)/sqrt(max(l2,1e-8)),y=clamp(l2/(R*R),0.,1.); h=max(h,mix(c,-1.,y*y)); } if(q==0)hc.x=h; else hc.y=h; }
    float a0=nA+max(-acos(clamp(hc.x,-1.,1.))-nA,-1.5707963),a1=nA+min(acos(clamp(hc.y,-1.,1.))-nA,1.5707963),sn=sin(nA); vis+=pl*.25*((cn+2.*a0*sn-cos(2.*a0-nA))+(cn+2.*a1*sn-cos(2.*a1-nA))); }
   ao=clamp(vis/float(SL),0.,1.);
 #if TS>0

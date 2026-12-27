@@ -6,7 +6,7 @@
 <script>
 /* Tarayıcı eski bir sayfayı saklamışsa yayındaki sürümü aç. Maçta, grupta ya da yazı yazarken dokunma. */
 (() => {
-  const S = 'af728b159a', soran = new URLSearchParams(location.search).get('s');
+  const S = '1523ac9499', soran = new URLSearchParams(location.search).get('s');
   if (soran) history.replaceState(null, '', location.pathname + location.hash);
   const bos = () => !window.KH?.ready || (KH.K.mod === 'menu' && KH.mac.hal === 'bos' && !KH.mac.grupKod && !KH.K.kol?.ortulu && !/^(INPUT|SELECT)$/.test(document.activeElement?.tagName));
   const bak = async () => {
@@ -48,7 +48,7 @@
 <link rel="manifest" href="../site.webmanifest">
 <link rel="preload" href="../yazi/overpass-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../yazi/overpass-tr.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="game.js?v=b148ee2fc1" as="script">
+<link rel="preload" href="game.js?v=51397f93c4" as="script">
 <link rel="stylesheet" href="../yazi/overpass.css">
 <style>[hidden]{display:none!important}img{max-width:100%}
 :root{color-scheme:dark;--mavi:#154a92;--koyu:#0d3266;--kemik:#f7f3e8;--kum:#e3c08c;--sardunya:#d5402b;--sal:#f3a64c;--sav:#74b6ff;--pan:#0b1725e6;--cizgi:#ffffff1f}
@@ -221,6 +221,6 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;f
 <script src="silah.js?v=af142c43a4"></script>
 <script src="bicak.js?v=af595edb56"></script>
 <script src="kasa.js?v=8149deb9ac"></script>
-<script src="game.js?v=b148ee2fc1"></script>
+<script src="game.js?v=51397f93c4"></script>
 </body>
 </html>
