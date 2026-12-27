@@ -1,0 +1,11 @@
+{
+  "name": "diva-simulator-kurulum",
+  "private": true,
+  "description": "Diva Simülatör'ü kuran betiğin kullandığı paketler: npm i && node kur.mjs",
+  "dependencies": {
+    "@fontsource/barlow-condensed": "6.0.0",
+    "@fontsource/shrikhand": "6.0.0",
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
+  }
+}

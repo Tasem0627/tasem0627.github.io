@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Diva Simülatör: Tarayıcıda Oyna</title>
+<meta name="description" content="Assolist Nazende Pırlanta'nın bir günü: sahil şehri, pembe üstü açık araba, magazinciler, polis ve sabrı taşmak üzere olan Rıfkı Bey. Ücretsiz, indirme ve üyelik yok.">
+<link rel="canonical" href="%ADRES%">
+<meta name="theme-color" content="#12060f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Diva">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Diva Simülatör">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Diva Simülatör">
+<meta property="og:description" content="Bir divanın gününü oyna. Rıfkı Bey'i çok kızdırırsan evin üstüne bomba düşer.">
+<meta property="og:url" content="%ADRES%">
+<meta property="og:image" content="%ADRES%paylas.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="simge-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="simge-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="simge-180.png">
+<link rel="manifest" href="site.webmanifest">
+<!--ONYUKLE-->
+<link rel="preload" href="art/1.webp" as="image" fetchpriority="high">
+<style>
+/*YAZI*/
+/*STIL*/
+</style>
+</head>
+<body>
+<noscript><p style="position:fixed;z-index:99;inset:0;margin:0;padding:24px;background:#12060f;color:#fff3e2;font:20px/1.4 sans-serif">Diva Simülatör'ü oynamak için tarayıcında JavaScript açık olmalı.</p></noscript>
+<!--GOVDE-->
+<script>
+/* Oyunun kodu ve modelleri iner, çubuk gerçekten inen bayta göre dolar; bitince oyun başlar. */
+(() => {
+  const L = %LISTE%, bar = document.querySelector('#load i'), yaz = document.querySelector('#load span'), T = L.reduce((t, l) => t + l[2], 0);
+  let n = 0;
+  const DV = window.DV = {};
+  const cubuk = () => { const k = Math.min(1, n / T); bar.style.width = 35 * k + '%'; yaz.textContent = `Oyun iniyor, %${Math.round(100 * k)}`; };
+  const indir = async ([ad, yol, boy]) => {
+    for (let d = 0; ; d++) {
+      let k = 0;
+      try {
+        const r = await fetch(yol);
+        if (!r.ok) throw Error(yol + ' ' + r.status);
+        const P = [], o = r.body.getReader();
+        for (;;) { const { done, value } = await o.read(); if (done) break; if (ad !== 'oyun') P.push(value); k += value.length; n += value.length; cubuk(); }
+        if (k !== boy) throw Error(yol + ' eksik indi');
+        if (ad !== 'oyun') DV[ad] = new Uint8Array(await new Blob(P).arrayBuffer());
+        return;
+      } catch (e) {
+        n -= k;
+        if (d > 2) throw e;
+        await new Promise((r) => setTimeout(r, 800 * (d + 1)));
+      }
+    }
+  };
+  const olmadi = (e) => { console.error(e); yaz.textContent = 'Oyun inmedi. İnternetini kontrol edip sayfayı yenile.'; bar.parentNode.hidden = true; };
+  cubuk();
+  Promise.all(L.map(indir)).then(() => { const s = document.createElement('script'); s.src = L[0][1]; s.onerror = olmadi; document.body.append(s); }, olmadi);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<div id="app" lang="tr">
+<canvas id="gl" tabindex="0" aria-label="Oyun alanı"></canvas>
+<div id="bars"><i></i><i></i></div>
+<div id="bubbles" aria-hidden="true"></div>
+<div id="flash"></div>
+<div id="hurt"></div>
+<div id="wst" hidden></div>
+<div id="skip">Geçmek için tıkla</div>
+<div id="hud" hidden>
+  <section id="rif" aria-label="Rıfkı Bey'in siniri"><div class="pot"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="45"/><circle id="ring" class="fl" cx="50" cy="50" r="45"/></svg><canvas id="rface" width="128" height="128"></canvas><b id="rnum">0</b></div><div class="rt"><strong>Rıfkı Bey</strong><span id="rmood">Sakin</span><em id="rwhy"></em></div></section>
+  <section id="stat"><div id="cash">₺ 0</div><div id="foll">0 takipçi</div><div id="clk">10:00</div><div id="heat" aria-label="Magazin alarmı"></div><div id="stars" aria-label="Polis alarmı" hidden></div></section>
+  <div id="mapw"><canvas id="mini" width="360" height="360"></canvas></div>
+  <div id="hps"><div id="hpw" aria-label="Can"><i></i></div><div id="hpc" aria-label="Araba" hidden><i></i></div></div>
+  <div id="grab" hidden><span>Yakalanıyorsun, kaç!</span><b><i></i></b></div>
+  <div id="goal"></div>
+  <div id="zone"></div>
+  <div id="keys"></div>
+  <div id="breath"><i></i><span>Nefes</span></div>
+  <div id="spd"><b>0</b><span>km/s</span></div>
+  <div id="radio"><b></b><span></span></div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<div id="sub" aria-live="polite"><b></b><p></p></div>
+<div id="card" hidden></div>
+<div id="choice" hidden></div>
+<div id="mg" hidden></div>
+<div id="touch" hidden><div id="joy"><i></i></div><div id="tb"></div><button id="tpause" aria-label="Duraklat"><svg viewBox="0 0 24 24"><path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button></div>
+<div id="phone" hidden></div>
+<div id="big" hidden></div>
+<main id="menu">
+  <div class="lock"><h1><span>Diva</span><em>simülatör</em></h1><p>Nazende Pırlanta’nın bir günü. Rıfkı Bey’in son sabrı.</p></div>
+  <nav id="mnav"></nav>
+</main>
+<div id="boot"><b class="ar" style="--i:0"></b><b class="ar" style="--i:1"></b><b class="ar" style="--i:2"></b><b class="ar" style="--i:3"></b><u></u>
+  <h2><span>Diva</span> <em>simülatör</em></h2>
+  <p id="tip"></p>
+  <div id="load"><span>Payetler dikiliyor</span><div class="lb"><i></i></div></div>
+</div>
+</div>
+<script>{const T=['Rıfkı Bey’in siniri yüze varırsa eve bomba düşer. Sol üstteki portresine dokun, ona geç, çayını iç, sakinleşsin.','Polisin görüş alanından çıkınca yıldızlar yanıp söner. Biraz saklan ya da butikte kılık değiştir.','G tuşu topuklu ayakkabı fırlatır. Kırk iki numara, menzili yirmi metre.','Yağmurda fön iki kat hızlı söner. Halkın şemsiyesi var, sizin saç spreyiniz.','Cam bardaklar 128 desibelde teslim olur. Züccaciyeden uzakta çığlık atın.','Yangın musluğuna çarpmayın demiyoruz. Islanınca takipçi artıyor, o kadar.','Handan Havyar’ın panoları çığlığa dayanıklı değildir.','Flamingo’dan duman çıkarsa inin. Alev çıkarsa koşun. Poz vermeyi unutmayın.'],e=document.getElementById('tip');let i=Math.floor(Math.random()*T.length);const f=()=>{e.style.opacity=0;setTimeout(()=>{e.textContent=T[i=(i+1)%T.length];e.style.opacity=1},320)};f();window.__tip=setInterval(f,6500)}</script>

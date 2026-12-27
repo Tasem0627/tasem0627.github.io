@@ -36,3 +36,19 @@ Betik `oyna/` klasörünü ve bütün sayfaları yeniden kurar. Değişiklikleri
 
 `araclar/adres.txt` içindeki adresi değiştir (örneğin `https://kumhatti.com`) ve betiği yeniden çalıştır.
 Sayfalardaki adresler, site haritası ve `CNAME` dosyası kendiliğinden güncellenir.
+
+# Diva Simülatör
+
+Tarayıcıda oynanan açık dünya diva simülasyonu. Kum Hattı'ndan bağımsızdır, kendi klasöründe durur.
+
+Adres: https://tasem0627.github.io/diva/
+
+- `diva/`: oyunun yayındaki hali. `tex` (dokular), `snd` (sesler), `art` (açılış resimleri), `veri` (modeller ve hareketler) hazır dosyalardır. `index.html`, `oyun.js`, `res/` ve `yazi/` klasörlerini betik üretir; elle değiştirme.
+- `diva/kaynaklar.html`: kullanılan hazır kaynaklar ve lisansları
+- `araclar/diva/kaynak/`: oyunun kodu. Giriş dosyası `main.js`, hikâye ve görevler `story.js`, şehir `city.js`, polis `police.js`, yazılar ve menüler `ui.js`.
+
+Değiştirmek için kaynağı düzenle, sonra:
+
+    cd araclar/diva
+    npm i
+    node kur.mjs
