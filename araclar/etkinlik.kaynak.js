@@ -5,14 +5,15 @@
  * Oyun her karede KH_ETK.kare(dt) çağırır. Görünen her şey etkinliğin başından beri geçen saniyeden hesaplanır,
  * bu yüzden aynı maçtaki herkes ağacı aynı anda düşerken görür ve sonradan giren de doğru yerden devam eder.
  */
-import { agacYap, haleYap, YER } from './etkinlik/agac.js';
+import { agacYap, haleYap } from './etkinlik/agac.js';
 import { altinKutu, hediyeListe, hediyeYap, karambitYap } from './etkinlik/hediye.js';
 import { karYap } from './etkinlik/kar.js';
 import { kizakYap } from './etkinlik/noel.js';
 import { havaiFisek, karPatlamasi, konfeti } from './etkinlik/parcacik.js';
 import { sesYap } from './etkinlik/ses.js';
-import { AGAC_SURE, agacHali, agacKamera, ALTIN, CARPMA, gelisKamera, kararma, kizakYolu, SONB, vedaKamera } from './etkinlik/sinema.js';
+import { AGAC_SURE, agacHali, agacKamera, altinYeri, CARPMA, gelisKamera, kararma, kizakYolu, SONB, vedaKamera } from './etkinlik/sinema.js';
 import { akis, ara, kis, sin, yum } from './etkinlik/yardim.js';
+import { tasi, yeri } from './etkinlik/yerler.js';
 
 (() => {
   const KH = window.KH;
@@ -35,16 +36,16 @@ import { akis, ara, kis, sin, yum } from './etkinlik/yardim.js';
   const st = el('style');
   st.textContent = `
 #etk{position:fixed;inset:0;z-index:9;pointer-events:none;overflow:hidden;color:#fff6e4;text-align:center}
-#etk .bant{position:absolute;left:0;right:0;height:10.5vh;background:#05080d;transition:transform .8s cubic-bezier(.6,0,.2,1)}#etk .bant.u{top:0;transform:translateY(-101%)}#etk .bant.a{bottom:0;transform:translateY(101%)}#etk.ac .bant{transform:none}
+#etk .bant{position:absolute;left:0;right:0;height:10.5cqh;background:#05080d;transition:transform .8s cubic-bezier(.6,0,.2,1)}#etk .bant.u{top:0;transform:translateY(-101%)}#etk .bant.a{bottom:0;transform:translateY(101%)}#etk.ac .bant{transform:none}
 #etk .kara{position:absolute;inset:0;background:#05080d;opacity:0}
-#etk .baslik{position:absolute;left:4vw;right:4vw;bottom:14vh;display:grid;justify-items:center;gap:.5vh;opacity:0;transform:translateY(14px) scale(.97);transition:opacity .5s,transform .9s cubic-bezier(.2,.9,.3,1)}#etk .baslik.g{opacity:1;transform:none}
-#etk .baslik b{font-weight:900;font-size:min(calc(134vw / var(--n,12)),17vh,170px);line-height:.92;letter-spacing:.02em;text-shadow:0 .03em 0 #7c0f1c,0 0 .35em #c4202ccc,0 .08em .3em #000c;-webkit-text-stroke:.012em #7c0f1c}
-#etk .baslik span{font-weight:800;font-size:clamp(16px,min(3vw,5vh),40px);text-shadow:0 2px 10px #000d,0 0 3px #000}
-#etk .baslik.ust{bottom:auto;top:15vh}#etk .baslik.ust b{font-size:min(calc(118vw / var(--n,12)),12vh,110px)}
+#etk .baslik{position:absolute;left:4cqw;right:4cqw;bottom:14cqh;display:grid;justify-items:center;gap:.5cqh;opacity:0;transform:translateY(14px) scale(.97);transition:opacity .5s,transform .9s cubic-bezier(.2,.9,.3,1)}#etk .baslik.g{opacity:1;transform:none}
+#etk .baslik b{font-weight:900;font-size:min(calc(134cqw / var(--n,12)),17cqh,170px);line-height:.92;letter-spacing:.02em;text-shadow:0 .03em 0 #7c0f1c,0 0 .35em #c4202ccc,0 .08em .3em #000c;-webkit-text-stroke:.012em #7c0f1c}
+#etk .baslik span{font-weight:800;font-size:clamp(16px,min(3cqw,5cqh),40px);text-shadow:0 2px 10px #000d,0 0 3px #000}
+#etk .baslik.ust{bottom:auto;top:15cqh}#etk .baslik.ust b{font-size:min(calc(118cqw / var(--n,12)),12cqh,110px)}
 #etkc{position:absolute;left:50%;top:max(82px,12.5%);transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:6px 13px 5px;border-radius:99px;background:#0d2138c9;font-weight:700;font-size:15px;white-space:nowrap}#etkc svg{width:17px;height:17px;flex:none}
-body.dokun #etkc{top:64px;font-size:13px;padding:4px 10px 3px}
+#kok.dok #etkc{top:64px;font-size:13px;padding:4px 10px 3px}
 #etko{position:absolute;left:50%;top:60%;transform:translateX(-50%);display:grid;justify-items:center;gap:8px}#etko div{display:grid;grid-template-columns:128px auto;align-items:center;gap:12px;min-width:270px;padding:7px 18px 6px 9px;border-radius:12px;text-align:left;background:linear-gradient(90deg,color-mix(in srgb,var(--r) 62%,#0d2138),#0d2138ee 70%);box-shadow:0 8px 26px #0007;animation:etko 3.1s both}#etko .sr{width:128px;height:56px;background-size:800% 1000%}#etko img{width:74px;height:auto;justify-self:center}#etko b{display:block;font-size:19px;font-weight:900}#etko small{font-size:14px;opacity:.92}#etko i.p{font:900 25px/1 Overpass,sans-serif;justify-self:center;color:#ffe08a}@keyframes etko{0%{opacity:0;transform:translateY(20px) scale(.8)}9%{opacity:1;transform:scale(1.06)}14%,82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-14px)}}
-body.dokun #etko{top:auto;bottom:34%}body.dokun #etko div{grid-template-columns:92px auto;min-width:0;padding:4px 12px 3px 6px}body.dokun #etko .sr{width:92px;height:40px}
+#kok.dok #etko{top:auto;bottom:34%}#kok.dok #etko div{grid-template-columns:92px auto;min-width:0;padding:4px 12px 3px 6px}#kok.dok #etko .sr{width:92px;height:40px}
 body.sinema #hud,body.sinema #menu,body.sinema #dk,body.sinema #al,body.sinema #harita,body.sinema #tablo,body.sinema #fade,body.sinema #durbun{opacity:0!important;pointer-events:none!important}body.sinema #menu *{pointer-events:none!important}
 @media(prefers-reduced-motion:reduce){#etk .bant,#etk .baslik{transition-duration:.01s}}`;
   document.head.append(st);
@@ -54,7 +55,7 @@ body.sinema #hud,body.sinema #menu,body.sinema #dk,body.sinema #al,body.sinema #
   const kara = el('div', 'kara');
   const baslik = el('div', 'baslik');
   kok.append(el('div', 'bant u'), el('div', 'bant a'), kara, baslik);
-  document.body.append(kok);
+  document.getElementById('kok').append(kok);
   const cip = el('div');
   cip.id = 'etkc';
   cip.hidden = true;
@@ -95,6 +96,8 @@ body.sinema #hud,body.sinema #menu,body.sinema #dk,body.sinema #al,body.sinema #
     [14.0, -33, 34, -44, '#ff6ad0', 13], [14.45, 10, 41, -50, '#ffd24a', 16], [14.9, -20, 30, -34, '#ffffff', 12], [15.3, 26, 38, -46, '#ff9a3c', 14],
     [15.7, -4, 33, -40, '#ff3b46', 13], [16.2, -30, 38, -50, '#4aa8ff', 14], [16.7, 18, 31, -38, '#ffcf4a', 13],
   ];
+  /* havai fişekler o çekimin baktığı yönde patlar */
+  const fisekler = (aci) => FISEK.map(([t, x, y, z, ...kalan]) => [t, ...tasi([x, y, z], aci), ...kalan]);
   const ekle = (x) => x.l.forEach((m) => KH.g.scene.add(m));
   const cikar = (x) => x?.l.forEach((m) => (KH.g.scene.remove(m), m.geometry.dispose(), m.material.dispose()));
 
@@ -165,8 +168,9 @@ body.sinema #hud,body.sinema #menu,body.sinema #dk,body.sinema #al,body.sinema #
       altin: olc('altin', () => altinKutu(KH)),
       karambit: olc('karambit', () => karambitYap(KH, KARAMBIT)),
       hale: haleYap(KH, 5.2, [2.0, 1.25, 0.5], -0.9),
-      puf: karPatlamasi(KH, ALTIN, DUSUK ? 90 : 160),
-      fisek: havaiFisek(KH, FISEK, DUSUK),
+      alt: altinYeri(),
+      puf: karPatlamasi(KH, altinYeri(), DUSUK ? 90 : 160),
+      fisek: havaiFisek(KH, fisekler(yeri().v[4]), DUSUK),
       hazir: false,
       isit: 2,
     });
@@ -183,8 +187,8 @@ body.sinema #hud,body.sinema #menu,body.sinema #dk,body.sinema #al,body.sinema #
   function agacKur() {
     if (S.agac) return;
     S.agac = olc('agac', () => agacYap(KH, DUSUK));
-    S.patlama = karPatlamasi(KH, YER, DUSUK ? 380 : 800);
-    S.fisek = havaiFisek(KH, FISEK, DUSUK);
+    S.patlama = karPatlamasi(KH, [yeri().x, yeri().z], DUSUK ? 380 : 800);
+    S.fisek = havaiFisek(KH, fisekler(yeri().a[4]), DUSUK);
     ekle(S.patlama);
     ekle(S.fisek);
     KH.g.scene.add(S.agac.grup);
@@ -200,7 +204,7 @@ body.sinema #hud,body.sinema #menu,body.sinema #dk,body.sinema #al,body.sinema #
     KH.W.root.add(S.agac.grup);
     KH.g.scene.updateMatrixWorld(true);
     olc('golge', () => KH.g.bakeStatic(KH.W.root, null, KH.W.kutu));
-    const b = { x: YER[0], y: 8.2, z: YER[1], hx: 0.34, hy: 7.4, hz: 0.34, c: 1, s: 0, m: 'ahsap', rad: 0.5 };
+    const b = { x: yeri().x, y: yeri().y + 8.2, z: yeri().z, hx: 0.34, hy: 7.4, hz: 0.34, c: 1, s: 0, m: 'ahsap', rad: 0.5 };
     KH.ph.b.push(b);
     S.kutular = [b];
   }
@@ -310,7 +314,7 @@ body.sinema #hud,body.sinema #menu,body.sinema #dk,body.sinema #al,body.sinema #
         o.s++;
         if (!kayitsiz) window.KH_KASA_EKLE?.(KASA);
         const g = el('img');
-        g.src = `a/kasa_${K.kasalar[KASA].id}.webp`;
+        g.src = K.resim(`kasa_${K.kasalar[KASA].id}.webp`);
         g.alt = '';
         this.goster('#c4202c', g, 'Yılbaşı kasası', 'Kasalar sayfasında ücretsiz aç');
       } else {
@@ -346,9 +350,9 @@ body.sinema #hud,body.sinema #menu,body.sinema #dk,body.sinema #al,body.sinema #
       return;
     }
     if (a.no !== sonNo) {
+      if (gor) bitir(); // süren sinematik başka bir etkinlikle kesildi
       sonNo = a.no;
       oldu = new Set();
-      gor = '';
     }
     if (S && S.W !== KH.W) sok();
     if (!S) kur();
@@ -408,7 +412,7 @@ body.sinema #hud,body.sinema #menu,body.sinema #dk,body.sinema #al,body.sinema #
         /* altın kutu elden çıkar, yere düşer, açılır, karambit yükselir */
         const e = N.kizak.yer(-0.6, ara(1.75, 2.06, yum(2.85, 3.4, v)), ara(-0.5, -0.05, yum(2.85, 3.4, v)));
         const s = kis((v - 4.35) / 1.3);
-        const yer = s <= 0 ? e : [ara(e[0], ALTIN[0], s), ara(e[1], 0, s * s), ara(e[2], ALTIN[1], s)];
+        const yer = s <= 0 ? e : [ara(e[0], N.alt[0], s), ara(e[1], N.alt.y, s * s), ara(e[2], N.alt[1], s)];
         const zip = v > 5.65 ? 0.24 * Math.abs(sin((v - 5.65) * 11)) * Math.exp(-(v - 5.65) * 6) : 0;
         N.altin.kok.visible = true;
         N.altin.kur(yer[0], yer[1] + zip, yer[2], 0.5 + (1 - s) * (v > 4.35 ? 5 : 0), t, yum(6.7, 7.9, v) * (v < 8 ? 1 : 0), kis((v - 8) / 0.85));
@@ -416,7 +420,7 @@ body.sinema #hud,body.sinema #menu,body.sinema #dk,body.sinema #al,body.sinema #
         S.altinY = yer;
         const c = yum(8.05, 9.6, v);
         N.karambit.visible = N.hale.visible = v > 8;
-        N.karambit.position.set(ALTIN[0], ara(0.2, 1.72, c) + 0.05 * sin(t * 1.8), ALTIN[1]);
+        N.karambit.position.set(N.alt[0], N.alt.y + ara(0.2, 1.72, c) + 0.05 * sin(t * 1.8), N.alt[1]);
         N.karambit.rotation.set(0.18 * sin(t * 1.1), 1.1 + (v - 8) * 1.75 + 3 * (1 - akis(8, 10, v)), 0.32, 'YXZ');
         N.karambit.scale.setScalar(6.6 * ara(0.25, 1, c));
         N.hale.position.copy(N.karambit.position);
@@ -431,7 +435,7 @@ body.sinema #hud,body.sinema #menu,body.sinema #dk,body.sinema #al,body.sinema #
       else if (gor.endsWith('evet') && v > 1.7 && v < 4.6) vur(17 * g, ...N.kizak.yer(-2.1, 2.4, 2.2));
       else if (v > 8.2 && v < 12.6) {
         const c = KH.g.cam.position;
-        vur(15 * g * yum(8.2, 9, v), ara(ALTIN[0], c.x, 0.62), 2.3, ara(ALTIN[1], c.z, 0.62));
+        vur(15 * g * yum(8.2, 9, v), ara(N.alt[0], c.x, 0.62), N.alt.y + 2.3, ara(N.alt[1], c.z, 0.62));
       } else vur(0);
       // vurmaya yetecek mermi hep olsun
       if (K.mod !== 'menu' && !a.sin && (S.mermi || 0) < performance.now()) {
@@ -555,7 +559,7 @@ body.sinema #hud,body.sinema #menu,body.sinema #dk,body.sinema #al,body.sinema #
       const a = an();
       return a.noel >= 0 ? Math.max(0, SONB - a.noel) : 0;
     },
-    /* Atış bir hediyeye değdi mi (oyun.kaynak.js, il) */
+      /* Atış bir hediyeye değdi mi (oyun/main.js, trace) */
     isin(o, d, en) {
       const a = an();
       if (!S?.noel || a.sin || a.noel < 0) return null;
@@ -578,7 +582,7 @@ body.sinema #hud,body.sinema #menu,body.sinema #dk,body.sinema #al,body.sinema #
     },
     // denemeler için
     get ic() {
-      return { S, an: an(), gor, odul, sureler };
+      return { S, an: an(), gor, odul, sureler, kam: { agacKamera, gelisKamera, vedaKamera, kizakYolu, altinYeri }, yer: yeri() };
     },
   };
 })();

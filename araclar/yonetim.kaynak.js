@@ -87,7 +87,7 @@ import { saatKur } from './etkinlik/saat.js';
     const resim = (h) => {
       if (h.tur === 'skin') return kol.res(bilgi(h.no));
       const i = el('img');
-      Object.assign(i, { src: `a/kasa_${K.kasalar[h.no].id}.webp`, alt: '', width: 600, height: 460 });
+      Object.assign(i, { src: K.resim(`kasa_${K.kasalar[h.no].id}.webp`), alt: '', width: 600, height: 460 });
       return i;
     };
 
@@ -96,17 +96,17 @@ import { saatKur } from './etkinlik/saat.js';
 #syon .kd{gap:10px}#syon .kd .sr{margin-block:4px}#syon .kd img{max-height:210px;object-fit:contain}#syon label{display:grid;gap:5px;font-weight:700}#syon .yan>*{flex:1 1 130px}#syon input[type=number]{font:700 17px/1 Overpass,"Segoe UI",sans-serif;color:var(--kemik);background:#0a1420;border:1.5px solid #48617e;border-radius:9px;padding:14px 13px 10px;min-height:46px;width:100%}
 #syon .cizgi{border:0;border-top:1.5px solid #ffffff2b;width:100%;margin:4px 0}#syon .on{display:flex;align-items:center;gap:10px}#syon .kilit{max-width:460px}#syon .sc.secili,#syon .ksec.secili{outline:3px solid var(--kum);outline-offset:1px}#syon .durum{min-height:1.4em;color:#8fe08a;font-weight:700}#syon .durum.h{color:#ffb09a}
 #syon .ara{max-width:280px}#syon .ksec{display:grid;justify-items:center;text-align:center;padding:4px 10px 10px;border-radius:12px;color:var(--kemik);background:linear-gradient(180deg,color-mix(in srgb,var(--a) 78%,#24435f),#0f2033 82%);font-weight:800;font-size:16px}#syon .ksec img{width:100%;height:auto}
-#hediye{display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;z-index:8;background:radial-gradient(ellipse 62% 54% at 50% 40%,color-mix(in srgb,var(--r) 48%,#0f2033),#0a1420f5 82%)}#hediye h2{font-size:clamp(26px,4vw,44px)}#hediye p{font-size:18px;max-width:40ch}#hediye .sr{width:min(560px,80vw)}#hediye img{width:min(380px,62vw);height:auto}#hediye .yan{justify-content:center}
-@media(max-width:640px),(max-height:500px){#syon .kdu{display:flex;flex-direction:column;align-items:stretch;gap:12px}#syon .sagk{order:-1;min-width:0}#syon .cip{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px}#syon .cip button{flex:none}#syon .kg{display:flex;overflow-x:auto;padding:4px 4px 8px;gap:9px}#syon .kg>*{flex:0 0 148px}#syon .sagk>.ince{align-self:flex-start}#syon .kd{position:static}#syon .kd .sr{max-width:260px;margin-inline:auto}#syon .kd img{max-height:130px;width:auto;margin:0 auto}}
+#hediye{display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;z-index:8;background:radial-gradient(ellipse 62% 54% at 50% 40%,color-mix(in srgb,var(--r) 48%,#0f2033),#0a1420f5 82%)}#hediye h2{font-size:clamp(26px,4cqw,44px)}#hediye p{font-size:18px;max-width:40ch}#hediye .sr{width:min(560px,80cqw)}#hediye img{width:min(380px,62cqw);height:auto}#hediye .yan{justify-content:center}
+@container kok (max-width:640px) or (max-height:500px){#syon .kdu{display:flex;flex-direction:column;align-items:stretch;gap:12px}#syon .sagk{order:-1;min-width:0}#syon .cip{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px}#syon .cip button{flex:none}#syon .kg{display:flex;overflow-x:auto;padding:4px 4px 8px;gap:9px}#syon .kg>*{flex:0 0 148px}#syon .sagk>.ince{align-self:flex-start}#syon .kd{position:static}#syon .kd .sr{max-width:260px;margin-inline:auto}#syon .kd img{max-height:130px;width:auto;margin:0 auto}}
 #syon .etkn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:0 0 18px}#syon .etkn .pan{display:flex;flex-direction:column;gap:9px;align-items:flex-start;border:1.5px solid #ffffff1f}#syon .etkn .y{background:linear-gradient(150deg,#1d4a7c,#0f2136 62%)}#syon .etkn .n{background:linear-gradient(150deg,#8b1722,#10263a 66%)}#syon .etkn h3{font-size:25px;font-weight:900;letter-spacing:.02em}#syon .etkn p{font-size:15.5px;line-height:1.4;max-width:52ch}#syon .etkn .hal{font-weight:800;color:#ffe1a6;min-height:1.4em}#syon .etkn .yan{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}#syon .etkn .sur{outline:2.5px solid #ffd97a}
-@media(max-height:500px){#hediye{gap:6px}#hediye .sr{width:min(300px,50vw)}#hediye img{width:min(190px,30vw)}#hediye h2{font-size:24px}#hediye p{font-size:15px}}`;
+@container kok (max-height:500px){#hediye{gap:6px}#hediye .sr{width:min(300px,50cqw)}#hediye img{width:min(190px,30cqw)}#hediye h2{font-size:24px}#hediye p{font-size:15px}}`;
     document.head.append(st);
 
     /* ---------- hediye alma ---------- */
     const kutu = el('div', 'kat');
     kutu.id = 'hediye';
     kutu.hidden = true;
-    document.body.append(kutu);
+    document.getElementById('kok').append(kutu);
     const sira = [];
 
     function al(h) {

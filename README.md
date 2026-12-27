@@ -9,13 +9,13 @@ Site: https://tasem0627.github.io
 - `index.html`, `gorsel/`, `yazi/`: ana sayfa
 - `oyna/`: oyunun kendisi. `oyna/a/` oyunun resimleri ve modelleridir, geri kalanını betik üretir; elle değiştirme.
 - `araclar/`: siteyi kuran betik ve kaynaklar
-  - `oyun.kaynak.js`, `oyun.html`: oyunun kendisi
+  - `oyun/`, `oyun.html`: oyunun kendisi (haritalar, silahlar, botlar, maç, arayüz). Giriş dosyası `oyun/main.js`, telefon düğmeleri `oyun/dokunma.js`.
   - `silah.kaynak.js`: silahı ele alma, şarjör değiştirme, bıçak çevirme animasyonları
   - `bicak.kaynak.js`: karambit ve kelebek modelleri
   - `kasa.kaynak.js`: sonradan eklenen kasalar ve desenleri
   - `ag.kaynak.js`: çok oyunculu bağlantı (lobi, grup, maç)
   - `defter.kaynak.js`, `ad.kaynak.js`: bir adı ilk alan onun sahibidir. Kayıtlar ortak rölelerde durur, bir ay girilmezse düşer.
-  - `dokun.kaynak.js`: telefon kontrolleri
+  - `telefon/`: telefon için hazır küçük dosyalar (sade modeller, küçük resimler)
   - `bellek.kaynak.js`, `kucult.mjs`: telefona küçük resimler, çökerse daha hafif açılış
   - `yonetim.kaynak.js`: yönetim paneli, hediyeler ve etkinlik düğmeleri. `yoneticiler.json` içinde yalnızca açık anahtarlar durur, gizli kodlar durmaz.
   - `etkinlik.kaynak.js`, `etkinlik/`: YILBAŞI ve NOEL etkinlikleri. Yalnızca yönetici başlatınca iner ve çalışır.
@@ -26,8 +26,9 @@ Site: https://tasem0627.github.io
 
 `araclar/` içindeki kaynağı değiştir, sonra:
 
-    npm i esbuild @noble/secp256k1 sharp
-    node araclar/kur.mjs
+    cd araclar
+    npm i
+    node kur.mjs
 
 Betik `oyna/` klasörünü ve bütün sayfaları yeniden kurar. Değişiklikleri gönderince site birkaç dakikada yenilenir.
 

@@ -2,9 +2,9 @@
  * Dev yılbaşı ağacı. Meydandaki çeşmenin tam ortasına düşer: gövdesi havuzun içinden yükselir, dallar 2,5 metreden başlar,
  * altından yürünür ve ateş edilir. Her şey burada hesaplanır, dosya inmez.
  */
+import { yeri } from './yerler.js';
 import { T2, Yapi, ara, cos, isiklar, kis, malzeme, rastgele, sin, tuval, yum, yumusakKutu } from './yardim.js';
 
-export const YER = [1.2, 0.6]; // haritanın ortası: meydandaki çeşme
 export const TEPE = 16.4; // yıldızın yüksekliği
 const ALT = 2.5;
 const UST = 15.5;
@@ -241,11 +241,11 @@ export function agacYap(KH, dusuk) {
     new T.MeshStandardMaterial({ map: doku, roughness: 0.72, alphaTest: 0.42, side: T.DoubleSide, alphaToCoverage: KH.g.p.ms > 0 }),
     { leaf: 1, wind: 1, tint: 1 },
   );
-  dalMat.userData.k = 'cam-agaci';
+  dalMat.userData.k = 'cam-agaci' + yeri().x; // ışığın ortası haritaya göre değişir
   dalMat.userData.u = { uYan };
   dalMat.userData.pars = 'uniform float uYan; uniform vec4 uKar;';
   // dal uçlarında kar; ışıkların dallara vuran yansıması
-  dalMat.userData.albedo = `{ float s=smoothstep(.50,.96,khUv.x)*smoothstep(.44,.62,texture2D(tNoise,vWP.xz*.83+vWP.y*.57).r)*uKar.x; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.91,.97),s*.92); float g=texture2D(tNoise,vec2(atan(vWP.x-${YER[0].toFixed(1)},vWP.z-${YER[1].toFixed(1)})*.42,vWP.y*.19)).b; float y=(vWP.y-2.)/14.; float o=smoothstep(y-.03,y+.05,uYan*1.06); totalEmissiveRadiance+=diffuseColor.rgb*o*(vec3(1.7,1.15,.55)*smoothstep(.42,.80,g)*1.5+vec3(.05,.045,.03)); }`;
+  dalMat.userData.albedo = `{ float s=smoothstep(.50,.96,khUv.x)*smoothstep(.44,.62,texture2D(tNoise,vWP.xz*.83+vWP.y*.57).r)*uKar.x; diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.91,.97),s*.92); float g=texture2D(tNoise,vec2(atan(vWP.x-${yeri().x.toFixed(1)},vWP.z-${yeri().z.toFixed(1)})*.42,vWP.y*.19)).b; float y=(vWP.y-2.)/14.; float o=smoothstep(y-.03,y+.05,uYan*1.06); totalEmissiveRadiance+=diffuseColor.rgb*o*(vec3(1.7,1.15,.55)*smoothstep(.42,.80,g)*1.5+vec3(.05,.045,.03)); }`;
   const yer = [];
   let y = ALT;
   while (y < UST) {
@@ -437,7 +437,7 @@ export function agacYap(KH, dusuk) {
   ic.add(iz);
 
   /* ---- dipteki hediyeler: çeşmenin havuzunda ---- */
-  const kutuM = KH.fe(new T.MeshStandardMaterial({ map: kagitDokusu(T), roughness: 0.42 }), { kar: 1 });
+  const kutuM = KH.fe(new T.MeshStandardMaterial({ map: kagitDokusu(T), roughness: 0.42 }), { etk: 1 });
   kutuM.userData.k = 'kagit';
   const KUTU = [
     [0.98, 0.3, 0.95, 0, 0, 0.3], [1.02, 1.25, 0.8, 1, 1, 1.1], [0.95, 2.2, 1.0, 2, 2, 0.2], [1.05, 3.1, 0.74, 3, 1, 0.8],
@@ -483,7 +483,8 @@ export function agacYap(KH, dusuk) {
     dal,
     /* h: yerden yükseklik, ez: yaylanma (1 = düz), yan: ampuller 0..1, yil: yıldız 0..1 */
     kur({ h = 0, ez = 1, yan = 1, yil = 1, t = 0, egik = 0, dalga = 0 }) {
-      grup.position.set(YER[0], h, YER[1]);
+      const Y = yeri(); // haritanın ortası
+      grup.position.set(Y.x, Y.y + h, Y.z);
       grup.rotation.set(egik * 0.6, 0, egik);
       ic.scale.set(1 + (1 - ez) * 0.55, ez, 1 + (1 - ez) * 0.55);
       uYan.value = yan;

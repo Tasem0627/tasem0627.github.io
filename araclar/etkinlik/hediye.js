@@ -3,9 +3,10 @@
  * Vuran kendi ödülünü alır, hediye yalnızca onun ekranında kaybolur; kimse kimsenin hediyesini kapmaz.
  */
 import { GIRIS, HEDIYE } from './saat.js';
-import { ILK, SONB } from './sinema.js';
+import { ilkHediye, SONB } from './sinema.js';
 import { T2, Yapi, ara, cos, kis, malzeme, ozetSayi, rastgele, sin, yum } from './yardim.js';
 import { hediyeGeo, kagitDokusu } from './agac.js';
+import { tasi, yeri } from './yerler.js';
 
 const UCUS = 5.4; // düşüş süresi
 const OMUR = 27; // yerde bekleme
@@ -16,9 +17,12 @@ const CIFT = [[0, 0], [1, 1], [2, 2], [3, 1]]; // kâğıt ve kurdele
 export function hediyeListe(no, ph, yol) {
   const r = rastgele(ozetSayi('hediye' + no));
   const l = [
-    { ...ILK, d: 0 },
-    { t: 11.25, x: 4.9, z: 10.4, d: 1 },
-    { t: 11.8, x: -1.2, z: 15.5, d: 2 },
+    { ...ilkHediye(), d: 0 },
+    ...[[11.25, 4.9, 10.4], [11.8, -1.2, 15.5]].map(([t, x, z], i) => {
+      const n = tasi([x, 0, z], yeri().n);
+      const p = ph.pos(ph.near(n[0], n[2]));
+      return { t, x: p.x, z: p.z, d: i + 1 };
+    }),
   ];
   for (let t = GIRIS - 1; t < GIRIS + HEDIYE - 11; t += 1.5) {
     const k = yol(t + 0.6);
@@ -26,7 +30,8 @@ export function hediyeListe(no, ph, yol) {
     let m = 1e9;
     for (let i = 0; i < 16; i++) {
       const p = ph.pos(ph.free[(r() * ph.free.length) | 0]);
-      const u = Math.hypot(p.x - k[0], p.z - k[2]) + (Math.hypot(p.x - 1.2, p.z - 0.6) < 5 ? 40 : 0);
+      // ağacın altına ve çatılı yerlere inmesin
+      const u = Math.hypot(p.x - k[0], p.z - k[2]) + (Math.hypot(p.x - yeri().x, p.z - yeri().z) < 5 ? 40 : 0) + (ph.ray({ x: p.x, y: p.y + 1.2, z: p.z }, { x: 0.01, y: 1, z: 0.01 }, 14) ? 60 : 0);
       if (u < m) (m = u), (en = p);
     }
     l.push({ t, x: en.x, z: en.z, d: (r() * 4) | 0 });
@@ -126,7 +131,7 @@ export function hediyeYap(KH, liste, yol) {
   const yerG = new Map();
   const zemin = (h) => {
     let y0 = yerG.get(h.i);
-    if (y0 === undefined) yerG.set(h.i, (y0 = KH.ph.ground(v.set(h.x, 0, h.z).clone(), 0.1, 0.6)));
+    if (y0 === undefined) yerG.set(h.i, (y0 = KH.ph.ground(v.set(h.x, 0, h.z).clone(), 0.1, KH.ph.hy[KH.ph.idx(h.x, h.z)] + 0.6)));
     return y0;
   };
   const yer = (h, t) => {

@@ -1,5 +1,5 @@
 /*
- * Yeni kasalar. Oyundaki ilk 10 kasanın ardına eklenir (oyun.kaynak.js, Xs); sıra değişmez, çünkü skin numarası = kasa * 80 + sıra.
+ * Yeni kasalar. Oyundaki ilk 10 kasanın ardına eklenir (oyun/skin.js); sıra değişmez, çünkü skin numarası = kasa * 80 + sıra.
  *
  * Her kasa: 12 desen (6 sıradan, 3 nadir, 2 değerli, 1 efsane) ve 1 bıçak. Bir desen [ad, tip, 5 renk, ölçek, bükülme, pürüz, metal, ek].
  * bic: [bıçağın türü, skinin adı, tip, 5 renk, ölçek, bükülme, model, özel]. gizli: yalnızca etkinlikte verilir, kasalar sayfasında görünmez.

@@ -1,7 +1,7 @@
 /*
  * Silah animasyonları: ele alma, şarjör değiştirme, inceleme ve bıçak hareketleri.
  *
- * Oyun her karede oynat() çağırır ve dönen değerleri silaha, şarjöre ve ellere uygular (oyun.kaynak.js, Pd.update).
+ * Oyun her karede oynat() çağırır ve dönen değerleri silaha, şarjöre ve ellere uygular (oyun/vm.js).
  * Konumlar metre, açılar radyan. Eksenler: x sağ, y yukarı, z geri; açı sırası [namlu yukarı, sola dönüş, sola yatış].
  *
  *   F, O        silahın yerine ve açısına eklenenler

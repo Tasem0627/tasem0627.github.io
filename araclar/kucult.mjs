@@ -2,7 +2,7 @@
  * Telefon ve tabletler için küçük resimler üretir (oyna/k/). Telefon tarayıcısı hafıza yetmeyince sayfayı kapatır:
  * tam boy resimlerle maç ekran kartında ~900 MB, bunlarla ~200 MB tutar.
  */
-import { mkdirSync, readdirSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 
@@ -18,9 +18,10 @@ const GENISLIK = [
   [/^yen_r\.webp$/, 256],
   [/^(reis|meltem|lodos|poyraz|karayel)_c\.webp$/, 768],
   [/^(el|rifle|pistol|knife|reis|meltem|lodos|poyraz|karayel)_[nrb]\.webp$/, 512],
-  [/^lm(_gece)?\.webp$/, 1024],
-  [/^(sky|gok_gece)\.webp$/, 2048],
-  [/^tabela\.webp$/, 768],
+  [/^lm(_gece|_kis)?\.webp$/, 1024],
+  [/^(sky|gok_gece|gok_kis)\.webp$/, 2048],
+  [/^tabela(_kis)?\.webp$/, 768],
+  [/^grafiti\.webp$/, 1024],
   [/^(yaprak|cam)\.webp$/, 512],
   [/^skin_\w+\.webp$/, 1024],
 ];
@@ -41,13 +42,14 @@ async function kucult(kaynak, hedef, w) {
   return true;
 }
 
-/* Küçük resimleri yazar, { dosya adı: bayt } döndürür */
-export async function kucukler(a, k) {
+/* Küçük resimleri yazar, { dosya adı: bayt } döndürür. hazir: elle hazırlanmış telefon dosyaları (sade modeller, kabartma resimleri), aynen alınır */
+export async function kucukler(a, k, hazir) {
   mkdirSync(k, { recursive: true });
   const boy = {};
+  for (const f of readdirSync(hazir)) copyFileSync(join(hazir, f), join(k, f));
   for (const f of readdirSync(a).sort()) {
     const w = GENISLIK.find(([d]) => d.test(f))?.[1];
-    if (w && (await kucult(join(a, f), join(k, f), w))) boy[f] = statSync(join(k, f)).size;
+    if (existsSync(join(k, f)) || (w && (await kucult(join(a, f), join(k, f), w)))) boy[f] = statSync(join(k, f)).size;
   }
   return boy;
 }

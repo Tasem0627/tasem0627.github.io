@@ -1,6 +1,6 @@
 /*
  * Kar: hava kapanır, taneler düşer, açık yerler yavaş yavaş beyazlar.
- * Örtünün kendisi oyunun kasaba malzemelerinde (oyun.kaynak.js, KH_KAR); burada yalnızca miktarı ve havası ayarlanır.
+ * Örtünün kendisi oyunun kasaba malzemelerinde (oyun/core.js, KH_ETK); burada yalnızca miktarı ve havası ayarlanır.
  */
 import { ara, kis, rastgele } from './yardim.js';
 
@@ -19,6 +19,12 @@ const HAVA = {
   },
 };
 
+/* Zemheri zaten karlıdır: bulutlar kapanır, akşam iner */
+HAVA.zemheri = {
+  gun: { gunes: [3.6, 3.3, 3.1], sis: [0.66, 0.74, 0.86], sisG: [0.5, 0.45, 0.4], sisD: 0.005, wb: [0.985, 1, 1.03], tepe: [0.42, 0.5, 0.62], ufuk: [0.78, 0.82, 0.9], poz: 0.84, sat: 1.18, con: 1.16 },
+  aksam: { gunes: [0.9, 0.75, 1.0], sis: [0.16, 0.2, 0.33], sisG: [0.25, 0.16, 0.2], sisD: 0.0038, wb: [0.84, 0.96, 1.16], tepe: [0.04, 0.07, 0.17], ufuk: [0.36, 0.32, 0.46], poz: 0.55, sat: 1.25, con: 1.22 },
+};
+
 export function karYap(KH, dusuk) {
   const T = KH.THREE;
   const U = KH.U;
@@ -29,6 +35,7 @@ export function karYap(KH, dusuk) {
   const ilk = {
     gunes: U.uSunCol.value.toArray(),
     sis: U.uFogC.value.toArray(),
+    ufuk: U.uUf.value.map((v) => v.toArray()), // sekiz yönün sis rengi
     sisG: U.uFogS.value.toArray(),
     sisD: U.uFogD.value,
     wb: F.wb.value.toArray(),
@@ -84,6 +91,7 @@ void main(){ gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=0.; vR=vec4(0.); float 
       U.uHvU.value.set(...h('ufuk'));
       U.uSunCol.value.setRGB(...kar(ilk.gunes, h('gunes'), hava));
       U.uFogC.value.set(...kar(ilk.sis, h('sis'), hava));
+      ilk.ufuk.forEach((c, i) => U.uUf.value[i].set(...kar(c, h('sis'), hava)));
       U.uFogS.value.set(...kar(ilk.sisG, h('sisG'), hava));
       U.uFogD.value = ara(ilk.sisD, h('sisD'), hava);
       F.wb.value.set(...kar(ilk.wb, h('wb'), hava));
@@ -110,6 +118,7 @@ void main(){ gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=0.; vR=vec4(0.); float 
       KH.W.poz = ilk.poz;
       U.uSunCol.value.setRGB(...ilk.gunes);
       U.uFogC.value.set(...ilk.sis);
+      ilk.ufuk.forEach((c, i) => U.uUf.value[i].set(...c));
       U.uFogS.value.set(...ilk.sisG);
       U.uFogD.value = ilk.sisD;
       F.wb.value.set(...ilk.wb);

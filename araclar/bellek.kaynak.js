@@ -1,5 +1,5 @@
 /*
- * Hafıza koruması. game.js'ten önce çalışır (dokun.kaynak.js içinden).
+ * Hafıza koruması. game.js'ten önce çalışır.
  *
  *   seviye 0: tam boy resimler (bilgisayar)
  *   seviye 1: küçük resimler, k/ klasörü (telefon, tablet ve hafızası az bilgisayar)
@@ -8,6 +8,8 @@
  * Hafıza yetmezse tarayıcı sayfayı habersizce kapatıp baştan açar. Yükleme ve oyun sırasında bir iz bırakılır; sayfa düzgün
  * kapanınca ya da arka plana geçince iz silinir. Açılışta taze bir iz duruyorsa oyun çökmüştür: bu cihazda bir seviye inilir.
  */
+import { CIHAZ } from './oyun/cihaz.js';
+
 const ANAHTAR = 'kumhatti-hafif'; // { iz: oyun sürerken son an, c: [çökme zamanları] }
 const SAKLA = 7 * 86400000;
 const d = (() => {
@@ -23,7 +25,7 @@ const yaz = () => {
   } catch {}
 };
 const simdi = Date.now();
-const kucukEkran = matchMedia('(pointer:coarse)').matches || (navigator.deviceMemory || 8) <= 4;
+const kucukEkran = CIHAZ.mobil || matchMedia('(pointer:coarse)').matches || (navigator.deviceMemory || 8) <= 4;
 d.c = (Array.isArray(d.c) ? d.c : []).filter((t) => simdi - t < SAKLA);
 const coktu = simdi - d.iz < 90000;
 if (coktu) d.c = [...d.c, simdi].slice(-4);
