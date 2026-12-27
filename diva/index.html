@@ -185,7 +185,7 @@ html,body{height:100%;margin:0;background:var(--ink);overflow:hidden;overscroll-
 <script>
 /* Oyunun kodu ve modelleri iner, çubuk gerçekten inen bayta göre dolar; bitince oyun başlar. */
 (() => {
-  const L = [["oyun","oyun.js?v=017731bd55",1332060],["bl","veri/bl.bin?v=ddf8a11564",885320],["cao","veri/cao.bin?v=c92c524f91",136009],["kit","veri/kit.bin?v=bb546a27c3",2157342],["mocap","veri/mocap.bin?v=c4c0accb1b",308837],["people","veri/people.bin?v=e33123c8a3",2244886]], bar = document.querySelector('#load i'), yaz = document.querySelector('#load span'), T = L.reduce((t, l) => t + l[2], 0);
+  const L = [["oyun","oyun.js?v=fdcb4176e9",1332215],["bl","veri/bl.bin?v=ddf8a11564",885320],["cao","veri/cao.bin?v=c92c524f91",136009],["kit","veri/kit.bin?v=bb546a27c3",2157342],["mocap","veri/mocap.bin?v=c4c0accb1b",308837],["people","veri/people.bin?v=e33123c8a3",2244886]], bar = document.querySelector('#load i'), yaz = document.querySelector('#load span'), T = L.reduce((t, l) => t + l[2], 0);
   let n = 0;
   const DV = window.DV = {};
   const cubuk = () => { const k = Math.min(1, n / T); bar.style.width = 35 * k + '%'; yaz.textContent = `Oyun iniyor, %${Math.round(100 * k)}`; };
