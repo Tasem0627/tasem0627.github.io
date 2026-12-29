@@ -21,7 +21,7 @@ const GENISLIK = [
   [/^lm(_gece|_kis)?\.webp$/, 1024],
   [/^(sky|gok_gece|gok_kis)\.webp$/, 2048],
   [/^tabela(_kis)?\.webp$/, 768],
-  [/^grafiti\.webp$/, 1024],
+  [/^(grafiti|murat)\.webp$/, 1024],
   [/^(yaprak|cam)\.webp$/, 512],
   [/^skin_\w+\.webp$/, 1024],
 ];
